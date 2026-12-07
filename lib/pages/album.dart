@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'common.dart';
 import 'library.dart' show HeartSmall;
+import 'tag_editor.dart';
 
 // Text on the right sits on a background taken from the cover, where solid gray clashes with the cover color; use white / black + opacity instead,
 // which on pure black (light theme: pure white) matches the original P.muted / P.faint gray.
@@ -91,6 +92,10 @@ class _AlbumPageState extends State<AlbumPage> {
     final kind = al.kind.isEmpty ? l.albumKindAlbum : al.kind;
     final rows = [
       for (final t in app.albumTracks(al.id) ?? const <Track>[]) (t, ''),
+    ];
+    final localPaths = [
+      for (final (track, _) in rows)
+        if (track.ref case final ref? when ref.source == 'local') ref.id,
     ];
     final minutes = (rows.fold(0, (a, r) => a + r.$1.seconds) / 60).round();
     return Stack(
@@ -200,6 +205,15 @@ class _AlbumPageState extends State<AlbumPage> {
                               on: saved,
                               onTap: (_) => app.toggleSaveAlbum(al),
                             ),
+                            if (localPaths.isNotEmpty) ...[
+                              const SizedBox(width: 10),
+                              RoundBtn(
+                                icon: 'edit',
+                                tip: l.tagEdit,
+                                onTap: (_) =>
+                                    openTagEditor(context, localPaths),
+                              ),
+                            ],
                             const SizedBox(width: 10),
                             RoundBtn(
                               icon: 'more',

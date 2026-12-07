@@ -1,5 +1,7 @@
 /// App version, same as version in pubspec.yaml (checked by test/version_test.dart).
-const appVersion = '3.1.1';
+const appVersion = '3.1.2';
+const appName = 'FaixaLivre';
+const releaseRepository = 'robertobegood-jpg/FaixaLivre';
 
 /// Compares two x.y.z versions: positive if a is newer than b, 0 if equal, negative if older.
 /// Missing segments count as 0; suffixes like -beta are ignored.

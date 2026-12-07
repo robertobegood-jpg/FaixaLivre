@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "0xTangerine" "\0"
-            VALUE "FileDescription", "YesPlayMusic" "\0"
+            VALUE "FileDescription", "FaixaLivre" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "YesPlayMusic" "\0"
+            VALUE "InternalName", "FaixaLivre" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 0xTangerine" "\0"
             VALUE "OriginalFilename", "YesPlayMusic.exe" "\0"
-            VALUE "ProductName", "YesPlayMusic" "\0"
+            VALUE "ProductName", "FaixaLivre" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

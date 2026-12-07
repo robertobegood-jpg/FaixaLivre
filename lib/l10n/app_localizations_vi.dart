@@ -2181,4 +2181,50 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây';
+
+  @override
+  String get tagEdit => 'Chỉnh sửa thẻ';
+
+  @override
+  String get tagArtist => 'Nghệ sĩ';
+
+  @override
+  String get tagFromFilename => 'Điền từ tên tệp';
+
+  @override
+  String get tagKeepEmpty => 'Các trường trống giữ nguyên thẻ hiện có.';
+
+  @override
+  String get tagPreview => 'Xem trước';
+
+  @override
+  String get tagNoChanges => 'Không có thay đổi';
+
+  @override
+  String get tagErrors => 'Tệp có lỗi';
+
+  @override
+  String get tagSearchOnline => 'Tìm thẻ trực tuyến';
+
+  @override
+  String get tagSearchLyrics => 'Tìm lời bài hát trực tuyến';
+
+  @override
+  String get tagOnlineFailed =>
+      'Tìm kiếm trực tuyến bị gián đoạn. Vui lòng thử lại sau.';
+
+  @override
+  String get tagOnlineNoMatch => 'Không có kết quả khớp đáng tin cậy';
+
+  @override
+  String get exportMusic => 'Sao chép sang thiết bị';
+
+  @override
+  String get exportUnavailable => 'Một số bài hát không có tệp cục bộ';
+
+  @override
+  String get exportFailed => 'Không thể hoàn tất sao chép';
+
+  @override
+  String get exportPlaylistFile => 'Sao chép danh sách phát M3U có sẵn';
 }

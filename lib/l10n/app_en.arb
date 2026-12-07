@@ -644,5 +644,20 @@
   "pluginErrSyncIdMismatch": "Folder contains plugin “{actual}”, expected “{expected}”",
   "pluginDiagnostics": "Diagnostics",
   "pluginDiagnosticsEmpty": "No diagnostics yet",
-  "pluginDiagnosticsEmptySub": "Console output, lifecycle events, and call results from this app session will appear here"
+  "pluginDiagnosticsEmptySub": "Console output, lifecycle events, and call results from this app session will appear here",
+  "tagEdit": "Edit tags",
+  "tagArtist": "Artist",
+  "tagFromFilename": "Fill from filenames",
+  "tagKeepEmpty": "Blank fields keep the existing tags.",
+  "tagPreview": "Preview",
+  "tagNoChanges": "No changes",
+  "tagErrors": "Files with errors",
+  "tagSearchOnline": "Find tags online",
+  "tagSearchLyrics": "Find lyrics online",
+  "tagOnlineFailed": "The online search stopped early. Try again in a moment.",
+  "tagOnlineNoMatch": "No reliable match",
+  "exportMusic": "Copy to device",
+  "exportUnavailable": "No local file available for some tracks",
+  "exportFailed": "Could not complete the copy",
+  "exportPlaylistFile": "Copy an existing M3U playlist"
 }

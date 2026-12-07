@@ -2166,4 +2166,49 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่';
+
+  @override
+  String get tagEdit => 'แก้ไขแท็ก';
+
+  @override
+  String get tagArtist => 'ศิลปิน';
+
+  @override
+  String get tagFromFilename => 'กรอกจากชื่อไฟล์';
+
+  @override
+  String get tagKeepEmpty => 'ช่องว่างจะคงแท็กเดิมไว้';
+
+  @override
+  String get tagPreview => 'ดูตัวอย่าง';
+
+  @override
+  String get tagNoChanges => 'ไม่มีการเปลี่ยนแปลง';
+
+  @override
+  String get tagErrors => 'ไฟล์ที่มีข้อผิดพลาด';
+
+  @override
+  String get tagSearchOnline => 'ค้นหาแท็กออนไลน์';
+
+  @override
+  String get tagSearchLyrics => 'ค้นหาเนื้อเพลงออนไลน์';
+
+  @override
+  String get tagOnlineFailed => 'การค้นหาออนไลน์หยุดลง ลองอีกครั้งในอีกสักครู่';
+
+  @override
+  String get tagOnlineNoMatch => 'ไม่พบผลลัพธ์ที่ตรงกันอย่างน่าเชื่อถือ';
+
+  @override
+  String get exportMusic => 'คัดลอกไปยังอุปกรณ์';
+
+  @override
+  String get exportUnavailable => 'บางเพลงไม่มีไฟล์ในเครื่อง';
+
+  @override
+  String get exportFailed => 'คัดลอกไม่สำเร็จ';
+
+  @override
+  String get exportPlaylistFile => 'คัดลอกเพลย์ลิสต์ M3U ที่มีอยู่';
 }

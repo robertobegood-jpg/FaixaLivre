@@ -14,6 +14,7 @@ import '../ui.dart';
 import 'common.dart';
 import 'library.dart' show HeartSmall;
 import 'links.dart';
+import 'music_export.dart';
 
 /// Content shown on the playlist page.
 class PlaylistData {
@@ -514,6 +515,11 @@ class _PlaylistPageState extends State<PlaylistPage> {
               data: _data,
               onPlay: () => _play(null, shuffled: false),
               onShuffle: () => _play(null, shuffled: true),
+              onExport: _baseRows.isEmpty
+                  ? null
+                  : () => exportTracks(context, _data.name, [
+                      for (final row in _baseRows) row.track,
+                    ]),
               onRename: canRename ? _rename : null,
               onDelete: canDelete
                   ? () => deletePlaylistFlow(
@@ -658,12 +664,14 @@ class _Panel extends StatelessWidget {
     required this.onShuffle,
     this.onRename,
     this.onDelete,
+    this.onExport,
   });
   final PlaylistData data;
   final VoidCallback onPlay;
   final VoidCallback onShuffle;
   final VoidCallback? onRename;
   final VoidCallback? onDelete;
+  final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -830,6 +838,7 @@ class _Panel extends StatelessWidget {
                                 onToggleSave: d.onToggleSave,
                                 onRename: onRename,
                                 onDelete: onDelete,
+                                onExport: onExport,
                               ),
                             ),
                           ),

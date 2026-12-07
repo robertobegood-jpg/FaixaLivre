@@ -2144,4 +2144,49 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます';
+
+  @override
+  String get tagEdit => 'タグを編集';
+
+  @override
+  String get tagArtist => 'アーティスト';
+
+  @override
+  String get tagFromFilename => 'ファイル名から入力';
+
+  @override
+  String get tagKeepEmpty => '空欄の項目は既存のタグが保持されます。';
+
+  @override
+  String get tagPreview => 'プレビュー';
+
+  @override
+  String get tagNoChanges => '変更なし';
+
+  @override
+  String get tagErrors => 'エラーのあるファイル';
+
+  @override
+  String get tagSearchOnline => 'オンラインでタグを検索';
+
+  @override
+  String get tagSearchLyrics => 'オンラインで歌詞を検索';
+
+  @override
+  String get tagOnlineFailed => 'オンライン検索が中断されました。しばらくしてから再試行してください。';
+
+  @override
+  String get tagOnlineNoMatch => '信頼できる一致なし';
+
+  @override
+  String get exportMusic => 'デバイスにコピー';
+
+  @override
+  String get exportUnavailable => '一部の曲にローカルファイルがありません';
+
+  @override
+  String get exportFailed => 'コピーを完了できませんでした';
+
+  @override
+  String get exportPlaylistFile => '既存のM3Uプレイリストをコピー';
 }

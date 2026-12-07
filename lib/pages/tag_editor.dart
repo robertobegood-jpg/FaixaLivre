@@ -1,0 +1,454 @@
+import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
+
+import '../l10n/l10n.dart';
+import '../music/local/musicbrainz_tags.dart';
+import '../music/local/metadata.dart';
+import '../music/local/tag_editor.dart';
+import '../state.dart';
+import '../theme.dart';
+import '../ui.dart';
+import 'common.dart';
+
+void openTagEditor(
+  BuildContext context,
+  List<String> paths, {
+  bool searchLyrics = false,
+}) {
+  if (!context.mounted || paths.isEmpty) return;
+  final app = context.appRead;
+  showDialogCard(
+    context,
+    title: context.l10n.tagEdit,
+    width: 570,
+    body: (close) => _TagEditor(
+      app: app,
+      paths: paths,
+      close: close,
+      searchLyrics: searchLyrics,
+    ),
+  );
+}
+
+class _TagEditor extends StatefulWidget {
+  const _TagEditor({
+    required this.app,
+    required this.paths,
+    required this.close,
+    required this.searchLyrics,
+  });
+
+  final AppState app;
+  final List<String> paths;
+  final VoidCallback close;
+  final bool searchLyrics;
+
+  @override
+  State<_TagEditor> createState() => _TagEditorState();
+}
+
+class _TagEditorState extends State<_TagEditor> {
+  final _inputs = List.generate(3, (_) => TextEditingController());
+  final _focus = List.generate(3, (_) => FocusNode());
+  List<TagFile> _files = const [];
+  List<String> _failed = const [];
+  List<TagEdit>? _preview;
+  List<LyricEdit>? _lyricPreview;
+  List<String> _noMatch = const [];
+  bool _onlineFailed = false;
+  OnlineTrackLookup? _lookup;
+  int _searched = 0;
+  final _excluded = <String>{};
+  final _expanded = <String>{};
+  bool get _canEditTags => _files.any((file) => supportsTagEditing(file.path));
+  bool _busy = true;
+  int? _saved;
+
+  bool get _single => widget.paths.length == 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final result = await readTagFiles(widget.paths);
+    if (!mounted) return;
+    setState(() {
+      _files = result.files;
+      _failed = result.failed;
+      _busy = false;
+      if (_single && _files.isNotEmpty) {
+        final (:title, :artist, :album) = _files.single.values;
+        _inputs[0].text = title;
+        _inputs[1].text = artist;
+        _inputs[2].text = album;
+      }
+    });
+    if (widget.searchLyrics && _files.isNotEmpty) {
+      await _search(lyrics: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lookup?.close();
+    for (final controller in _inputs) {
+      controller.dispose();
+    }
+    for (final node in _focus) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _prepare({required bool automatic}) {
+    String? input(int index) {
+      final text = _inputs[index].text;
+      if (_single) {
+        final (:title, :artist, :album) = _files.single.values;
+        if (text == [title, artist, album][index]) return null;
+      }
+      final value = text.trim();
+      return value.isEmpty && !_single ? null : value;
+    }
+
+    final manual = (title: input(0), artist: input(1), album: input(2));
+    setState(() {
+      _preview = [
+        for (final file in _files)
+          if (supportsTagEditing(file.path))
+            ?planTagEdit(file, automatic ? suggestTags(file) : manual),
+      ];
+    });
+  }
+
+  void _clearPreview() {
+    _preview = null;
+    _lyricPreview = null;
+    _noMatch = const [];
+    _onlineFailed = false;
+    _excluded.clear();
+    _expanded.clear();
+  }
+
+  Future<void> _search({required bool lyrics}) async {
+    final lookup = OnlineTrackLookup();
+    final changes = <TagEdit>[];
+    final lyricsFound = <LyricEdit>[];
+    final noMatch = <String>[];
+    setState(() {
+      _clearPreview();
+      _lookup = lookup;
+      _searched = 0;
+    });
+    var failed = false;
+    try {
+      for (final file in _files) {
+        if (!lyrics && !supportsTagEditing(file.path)) continue;
+        final (fileArtist, fileTitle) = tagsFromFilename(
+          p.basenameWithoutExtension(file.path),
+        );
+        final query = (
+          title:
+              cleanTag(_single ? _inputs[0].text : file.values.title) ??
+              fileTitle,
+          artist:
+              cleanTag(_single ? _inputs[1].text : file.values.artist) ??
+              fileArtist,
+          album: (_single ? _inputs[2].text : file.values.album).trim(),
+        );
+        if (lyrics) {
+          final hit = await lookup.lookupLyrics(
+            query,
+            durationMs: file.durationMs,
+          );
+          if (hit == null) {
+            noMatch.add(file.path);
+          } else {
+            lyricsFound.add((file: file, lyrics: hit));
+          }
+        } else {
+          final hit = await lookup.lookup(query, durationMs: file.durationMs);
+          if (hit == null) {
+            noMatch.add(file.path);
+          } else if (planTagEdit(file, hit) case final edit?) {
+            changes.add(edit);
+          }
+        }
+        if (!mounted || !identical(_lookup, lookup)) return;
+        setState(() => _searched++);
+      }
+    } catch (_) {
+      failed = true;
+    } finally {
+      lookup.close();
+    }
+    if (!mounted || !identical(_lookup, lookup)) return;
+    setState(() {
+      _lookup = null;
+      _onlineFailed = failed;
+      _noMatch = noMatch;
+      if (lyrics) {
+        _lyricPreview = lyricsFound;
+      } else {
+        _preview = changes;
+      }
+    });
+  }
+
+  Future<void> _save() async {
+    final changes = [
+      for (final edit in _preview ?? const <TagEdit>[])
+        if (!_excluded.contains(edit.file.path)) edit,
+    ];
+    final lyrics = [
+      for (final edit in _lyricPreview ?? const <LyricEdit>[])
+        if (!_excluded.contains(edit.file.path)) edit,
+    ];
+    setState(() => _busy = true);
+    try {
+      final result = lyrics.isEmpty
+          ? await widget.app.saveLocalTags(changes)
+          : await widget.app.saveLocalLyrics(lyrics);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _saved = result.saved;
+        _failed = [..._failed, ...result.failed];
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _saved = 0;
+        _failed = [
+          ..._failed,
+          for (final change in changes) change.file.path,
+          for (final edit in lyrics) edit.file.path,
+        ];
+      });
+    }
+  }
+
+  Widget _previewRow(TagEdit edit, List<String> labels) {
+    final (:file, :changes) = edit;
+    final values = [changes.title, changes.artist, changes.album];
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _rowHeader(file),
+          for (final (index, value) in values.indexed)
+            if (value != null)
+              tx(
+                '${labels[index]}  \u2192  ${value.isEmpty ? '\u2014' : value}',
+                13,
+                c: P.muted,
+              ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rowHeader(TagFile file) {
+    final selected = !_excluded.contains(file.path);
+    return Row(
+      children: [
+        Expanded(child: tx(p.basename(file.path), 14, w: w600)),
+        IconBtn(
+          selected ? 'check-circle' : 'plus-circle',
+          tip: selected ? context.l10n.actionCancel : context.l10n.actionApply,
+          onTap: () => setState(() {
+            if (!_excluded.add(file.path)) _excluded.remove(file.path);
+          }),
+        ),
+      ],
+    );
+  }
+
+  Widget _lyricRow(LyricEdit edit) {
+    final path = edit.file.path;
+    final expanded = _single || _expanded.contains(path);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _rowHeader(edit.file),
+          if (!_single)
+            SoftPill(
+              label: expanded
+                  ? context.l10n.actionClose
+                  : context.l10n.tagPreview,
+              onTap: () => setState(() {
+                if (!_expanded.add(path)) _expanded.remove(path);
+              }),
+            ),
+          if (expanded)
+            CjkText(
+              edit.lyrics.text,
+              style: ts(13, w: w500, c: P.muted, h: 1.45),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final labels = [l.playlistColTitle, l.tagArtist, l.playlistColAlbum];
+    final preview = _preview;
+    final lyrics = _lyricPreview;
+    final reviewing = preview != null || lyrics != null;
+    final count = (preview?.length ?? lyrics?.length ?? 0) - _excluded.length;
+    final saved = _saved;
+    if (_busy) return tx(l.stateLoading, 14, c: P.muted);
+    if (_lookup != null) {
+      return Wrap(
+        spacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          tx(l.stateLoading, 14, c: P.muted),
+          if (_searched > 0) tx(l.countSongs(_searched), 13, c: P.muted),
+          SoftPill(
+            label: l.actionCancel,
+            onTap: () => setState(() {
+              _lookup?.close();
+              _lookup = null;
+            }),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: CustomScrollView(
+            shrinkWrap: true,
+            slivers: [
+              if (_failed.isNotEmpty) ...[
+                SliverToBoxAdapter(child: tx(l.tagErrors, 14, w: w600)),
+                SliverList.builder(
+                  itemCount: _failed.length,
+                  itemBuilder: (_, index) => tx(_failed[index], 12, c: P.muted),
+                ),
+              ],
+              if (reviewing && saved == null) ...[
+                if (_onlineFailed)
+                  SliverToBoxAdapter(
+                    child: tx(l.tagOnlineFailed, 14, c: P.muted),
+                  ),
+                if (_noMatch.isNotEmpty) ...[
+                  SliverToBoxAdapter(
+                    child: tx(l.tagOnlineNoMatch, 14, w: w600),
+                  ),
+                  SliverList.builder(
+                    itemCount: _noMatch.length,
+                    itemBuilder: (_, index) =>
+                        tx(p.basename(_noMatch[index]), 12, c: P.muted),
+                  ),
+                ],
+                SliverToBoxAdapter(
+                  child: tx(
+                    count == 0 ? l.tagNoChanges : l.countSongs(count),
+                    14,
+                    c: P.muted,
+                  ),
+                ),
+              ],
+              if (saved != null)
+                SliverToBoxAdapter(child: tx(l.countSongs(saved), 14))
+              else if (_files.isNotEmpty && !reviewing)
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      tx(
+                        _single
+                            ? p.basename(_files.single.path)
+                            : l.countSongs(_files.length),
+                        14,
+                        c: P.muted,
+                      ),
+                      if (!_single) tx(l.tagKeepEmpty, 13, c: P.muted),
+                      for (final (index, label) in labels.indexed) ...[
+                        const SizedBox(height: 12),
+                        tx(label, 13, w: w600),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
+                          ),
+                          decoration: squircle(8, color: P.surface),
+                          child: InputBox(
+                            controller: _inputs[index],
+                            focusNode: _focus[index],
+                            placeholder: label,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                )
+              else if (preview != null)
+                SliverList.builder(
+                  itemCount: preview.length,
+                  itemBuilder: (_, index) =>
+                      _previewRow(preview[index], labels),
+                )
+              else if (lyrics != null)
+                SliverList.builder(
+                  itemCount: lyrics.length,
+                  itemBuilder: (_, index) => _lyricRow(lyrics[index]),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (saved != null || _files.isEmpty)
+              SoftPill(label: l.actionClose, onTap: widget.close)
+            else if (reviewing) ...[
+              SoftPill(
+                label: l.actionBack,
+                onTap: () => setState(_clearPreview),
+              ),
+              if (count > 0) SoftPill(label: l.actionSave, onTap: _save),
+            ] else ...[
+              if (_canEditTags)
+                SoftPill(
+                  label: l.tagSearchOnline,
+                  onTap: () => _search(lyrics: false),
+                ),
+              SoftPill(
+                label: l.tagSearchLyrics,
+                onTap: () => _search(lyrics: true),
+              ),
+              if (_canEditTags) ...[
+                SoftPill(
+                  label: l.tagFromFilename,
+                  onTap: () => _prepare(automatic: true),
+                ),
+                SoftPill(
+                  label: l.tagPreview,
+                  onTap: () => _prepare(automatic: false),
+                ),
+              ],
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}

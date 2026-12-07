@@ -644,5 +644,20 @@
   "pluginErrSyncIdMismatch": "目錄中的外掛 id 為 {actual}，與目前外掛 {expected} 不一致",
   "pluginDiagnostics": "診斷日誌",
   "pluginDiagnosticsEmpty": "還沒有診斷記錄",
-  "pluginDiagnosticsEmptySub": "本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡"
+  "pluginDiagnosticsEmptySub": "本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡",
+  "tagEdit": "編輯標籤",
+  "tagArtist": "演出者",
+  "tagFromFilename": "從檔案名稱填入",
+  "tagKeepEmpty": "留白的欄位會保留原有標籤。",
+  "tagPreview": "預覽",
+  "tagNoChanges": "沒有變更",
+  "tagErrors": "發生錯誤的檔案",
+  "tagSearchOnline": "線上尋找標籤",
+  "tagSearchLyrics": "線上尋找歌詞",
+  "tagOnlineFailed": "線上搜尋中斷，請稍後再試。",
+  "tagOnlineNoMatch": "沒有可靠的符合結果",
+  "exportMusic": "複製到裝置",
+  "exportUnavailable": "部分曲目沒有可用的本機檔案",
+  "exportFailed": "無法完成複製",
+  "exportPlaylistFile": "複製現有的 M3U 播放清單"
 }

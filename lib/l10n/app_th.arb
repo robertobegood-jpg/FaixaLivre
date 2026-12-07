@@ -656,5 +656,20 @@
 
   "pluginDiagnostics": "บันทึกการวินิจฉัย",
   "pluginDiagnosticsEmpty": "ยังไม่มีบันทึกการวินิจฉัย",
-  "pluginDiagnosticsEmptySub": "ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่"
+  "pluginDiagnosticsEmptySub": "ข้อความคอนโซล เหตุการณ์วงจรชีวิต และผลลัพธ์การเรียกใช้งานในเซสชันนี้จะแสดงที่นี่",
+  "tagEdit": "แก้ไขแท็ก",
+  "tagArtist": "ศิลปิน",
+  "tagFromFilename": "กรอกจากชื่อไฟล์",
+  "tagKeepEmpty": "ช่องว่างจะคงแท็กเดิมไว้",
+  "tagPreview": "ดูตัวอย่าง",
+  "tagNoChanges": "ไม่มีการเปลี่ยนแปลง",
+  "tagErrors": "ไฟล์ที่มีข้อผิดพลาด",
+  "tagSearchOnline": "ค้นหาแท็กออนไลน์",
+  "tagSearchLyrics": "ค้นหาเนื้อเพลงออนไลน์",
+  "tagOnlineFailed": "การค้นหาออนไลน์หยุดลง ลองอีกครั้งในอีกสักครู่",
+  "tagOnlineNoMatch": "ไม่พบผลลัพธ์ที่ตรงกันอย่างน่าเชื่อถือ",
+  "exportMusic": "คัดลอกไปยังอุปกรณ์",
+  "exportUnavailable": "บางเพลงไม่มีไฟล์ในเครื่อง",
+  "exportFailed": "คัดลอกไม่สำเร็จ",
+  "exportPlaylistFile": "คัดลอกเพลย์ลิสต์ M3U ที่มีอยู่"
 }

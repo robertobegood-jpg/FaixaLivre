@@ -2190,4 +2190,49 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь';
+
+  @override
+  String get tagEdit => 'Изменить теги';
+
+  @override
+  String get tagArtist => 'Исполнитель';
+
+  @override
+  String get tagFromFilename => 'Заполнить из имён файлов';
+
+  @override
+  String get tagKeepEmpty => 'Пустые поля сохраняют текущие теги.';
+
+  @override
+  String get tagPreview => 'Предпросмотр';
+
+  @override
+  String get tagNoChanges => 'Изменений нет';
+
+  @override
+  String get tagErrors => 'Файлы с ошибками';
+
+  @override
+  String get tagSearchOnline => 'Найти теги в интернете';
+
+  @override
+  String get tagSearchLyrics => 'Найти тексты в интернете';
+
+  @override
+  String get tagOnlineFailed => 'Поиск прерван. Повторите попытку позже.';
+
+  @override
+  String get tagOnlineNoMatch => 'Точное совпадение не найдено';
+
+  @override
+  String get exportMusic => 'Копировать на устройство';
+
+  @override
+  String get exportUnavailable => 'Для некоторых треков нет локальных файлов';
+
+  @override
+  String get exportFailed => 'Не удалось завершить копирование';
+
+  @override
+  String get exportPlaylistFile => 'Копировать существующий плейлист M3U';
 }

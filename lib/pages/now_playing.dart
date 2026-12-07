@@ -734,7 +734,19 @@ class _LyricsState extends State<_Lyrics> with SingleTickerProviderStateMixin {
     final app = context.app;
     final mode = app.lyricMode;
     final ls = app.lyricLines;
-    if (ls.isEmpty) return const SizedBox.shrink();
+    if (ls.isEmpty) {
+      final plain = app.plainLyrics;
+      return plain.isEmpty
+          ? const SizedBox.shrink()
+          : SingleChildScrollView(
+              key: ValueKey(app.track.key),
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: CjkText(
+                plain,
+                style: ts(22, w: w600, c: P.ink, h: 1.5),
+              ),
+            );
+    }
     final playing = app.lyricIndex;
     _posPlaying = playing;
     _posLines = ls;

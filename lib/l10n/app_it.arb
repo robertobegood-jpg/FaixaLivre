@@ -656,5 +656,20 @@
 
   "pluginDiagnostics": "Diagnostica",
   "pluginDiagnosticsEmpty": "Nessun evento di diagnostica",
-  "pluginDiagnosticsEmptySub": "Output della console, eventi del ciclo di vita e risultati delle chiamate di questa sessione appariranno qui"
+  "pluginDiagnosticsEmptySub": "Output della console, eventi del ciclo di vita e risultati delle chiamate di questa sessione appariranno qui",
+  "tagEdit": "Modifica tag",
+  "tagArtist": "Artista",
+  "tagFromFilename": "Compila dai nomi dei file",
+  "tagKeepEmpty": "I campi vuoti mantengono i tag esistenti.",
+  "tagPreview": "Anteprima",
+  "tagNoChanges": "Nessuna modifica",
+  "tagErrors": "File con errori",
+  "tagSearchOnline": "Cerca tag online",
+  "tagSearchLyrics": "Cerca testi online",
+  "tagOnlineFailed": "La ricerca online è stata interrotta. Riprova tra poco.",
+  "tagOnlineNoMatch": "Nessuna corrispondenza affidabile",
+  "exportMusic": "Copia su dispositivo",
+  "exportUnavailable": "Alcuni brani non hanno un file locale",
+  "exportFailed": "Impossibile completare la copia",
+  "exportPlaylistFile": "Copia una playlist M3U esistente"
 }

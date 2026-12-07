@@ -12,8 +12,10 @@
 
 namespace {
 
-constexpr wchar_t kAppUserModelId[] = L"0xTangerine.YesPlayMusic";
-constexpr wchar_t kAppDisplayName[] = L"YesPlayMusic";
+#ifndef YPM_PORTABLE_BUILD
+constexpr wchar_t kAppUserModelId[] = L"FaixaLivre.Player";
+constexpr wchar_t kAppDisplayName[] = L"FaixaLivre";
+#endif
 
 std::wstring ExecutableDir() {
   std::wstring path(MAX_PATH, L'\0');
@@ -32,6 +34,22 @@ std::wstring ExecutableDir() {
   return slash == std::wstring::npos ? std::wstring{} : path.substr(0, slash);
 }
 
+#ifdef YPM_PORTABLE_BUILD
+bool InitializePortableProfile() {
+  const auto directory = ExecutableDir();
+  if (directory.empty()) return false;
+  const auto profile = directory + L"\\profile";
+  if (!::CreateDirectoryW(profile.c_str(), nullptr) &&
+      ::GetLastError() != ERROR_ALREADY_EXISTS) {
+    return false;
+  }
+  const auto attributes = ::GetFileAttributesW(profile.c_str());
+  return attributes != INVALID_FILE_ATTRIBUTES &&
+         (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 &&
+         ::SetEnvironmentVariableW(L"APPDATA", profile.c_str()) &&
+         ::SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str());
+}
+#else
 void WriteRegString(HKEY key, const wchar_t* name, const std::wstring& value) {
   const DWORD bytes = static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t));
   ::RegSetValueExW(key, name, 0, REG_SZ,
@@ -62,6 +80,8 @@ void RegisterAppIdentity() {
   ::RegCloseKey(key);
 }
 
+#endif
+
 }  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -71,6 +91,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (!::AttachConsole(ATTACH_PARENT_PROCESS) && ::IsDebuggerPresent()) {
     CreateAndAttachConsole();
   }
+
+#ifdef YPM_PORTABLE_BUILD
+  if (!InitializePortableProfile()) {
+    ::MessageBoxW(nullptr, L"Could not open the profile folder. Extract the ZIP "
+                           L"to a folder where you can save files.",
+                  L"FaixaLivre Portable", MB_OK | MB_ICONERROR);
+    return EXIT_FAILURE;
+  }
+#endif
 
   // Decide before touching any shared state (prefs, LevelDB, media): only the
   // first process may start up; later ones activate the existing window and
@@ -85,7 +114,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                : EXIT_FAILURE;
   }
 
+#ifdef YPM_PORTABLE_BUILD
+  ::SetCurrentProcessExplicitAppUserModelID(L"FaixaLivre.Player.Portable");
+#else
   RegisterAppIdentity();
+#endif
 
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
@@ -102,7 +135,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // 界面按 1440 × 900 设计，最小尺寸见 FlutterWindow::MessageHandler。
   // Opens where it was last time, fitted to the monitors there are now
   // (window_frame.h); the window stays hidden until Flutter's first frame.
-  if (!window.Create(L"YesPlayMusic", InitialWindowFrame())) {
+  if (!window.Create(L"FaixaLivre", InitialWindowFrame())) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

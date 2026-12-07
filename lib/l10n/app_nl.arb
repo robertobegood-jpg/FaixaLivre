@@ -656,5 +656,20 @@
 
   "pluginDiagnostics": "Diagnostiek",
   "pluginDiagnosticsEmpty": "Nog geen diagnostische gegevens",
-  "pluginDiagnosticsEmptySub": "Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier"
+  "pluginDiagnosticsEmptySub": "Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier",
+  "tagEdit": "Tags bewerken",
+  "tagArtist": "Artiest",
+  "tagFromFilename": "Invullen op basis van bestandsnamen",
+  "tagKeepEmpty": "Lege velden behouden de bestaande tags.",
+  "tagPreview": "Voorbeeld",
+  "tagNoChanges": "Geen wijzigingen",
+  "tagErrors": "Bestanden met fouten",
+  "tagSearchOnline": "Tags online zoeken",
+  "tagSearchLyrics": "Songteksten online zoeken",
+  "tagOnlineFailed": "De online zoekopdracht is onderbroken. Probeer het zo opnieuw.",
+  "tagOnlineNoMatch": "Geen betrouwbare overeenkomst",
+  "exportMusic": "Naar apparaat kopiëren",
+  "exportUnavailable": "Sommige nummers hebben geen lokaal bestand",
+  "exportFailed": "Kopiëren kon niet worden voltooid",
+  "exportPlaylistFile": "Bestaande M3U-afspeellijst kopiëren"
 }

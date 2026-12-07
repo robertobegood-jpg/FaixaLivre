@@ -2131,6 +2131,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里';
+
+  @override
+  String get tagEdit => '编辑标签';
+
+  @override
+  String get tagArtist => '艺人';
+
+  @override
+  String get tagFromFilename => '从文件名填充';
+
+  @override
+  String get tagKeepEmpty => '留空的字段将保留原有标签。';
+
+  @override
+  String get tagPreview => '预览';
+
+  @override
+  String get tagNoChanges => '没有更改';
+
+  @override
+  String get tagErrors => '出错的文件';
+
+  @override
+  String get tagSearchOnline => '在线查找标签';
+
+  @override
+  String get tagSearchLyrics => '在线查找歌词';
+
+  @override
+  String get tagOnlineFailed => '在线搜索中断，请稍后重试。';
+
+  @override
+  String get tagOnlineNoMatch => '没有可靠的匹配结果';
+
+  @override
+  String get exportMusic => '复制到设备';
+
+  @override
+  String get exportUnavailable => '部分曲目没有可用的本地文件';
+
+  @override
+  String get exportFailed => '无法完成复制';
+
+  @override
+  String get exportPlaylistFile => '复制已有的 M3U 歌单';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4259,4 +4304,49 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pluginDiagnosticsEmptySub => '本次應用程式執行期間的控制台輸出、生命週期事件和呼叫結果會顯示在這裡';
+
+  @override
+  String get tagEdit => '編輯標籤';
+
+  @override
+  String get tagArtist => '演出者';
+
+  @override
+  String get tagFromFilename => '從檔案名稱填入';
+
+  @override
+  String get tagKeepEmpty => '留白的欄位會保留原有標籤。';
+
+  @override
+  String get tagPreview => '預覽';
+
+  @override
+  String get tagNoChanges => '沒有變更';
+
+  @override
+  String get tagErrors => '發生錯誤的檔案';
+
+  @override
+  String get tagSearchOnline => '線上尋找標籤';
+
+  @override
+  String get tagSearchLyrics => '線上尋找歌詞';
+
+  @override
+  String get tagOnlineFailed => '線上搜尋中斷，請稍後再試。';
+
+  @override
+  String get tagOnlineNoMatch => '沒有可靠的符合結果';
+
+  @override
+  String get exportMusic => '複製到裝置';
+
+  @override
+  String get exportUnavailable => '部分曲目沒有可用的本機檔案';
+
+  @override
+  String get exportFailed => '無法完成複製';
+
+  @override
+  String get exportPlaylistFile => '複製現有的 M3U 播放清單';
 }

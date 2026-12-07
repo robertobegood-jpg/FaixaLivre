@@ -644,5 +644,20 @@
   "pluginErrSyncIdMismatch": "В папке плагин «{actual}», ожидался «{expected}»",
   "pluginDiagnostics": "Диагностика",
   "pluginDiagnosticsEmpty": "Диагностики пока нет",
-  "pluginDiagnosticsEmptySub": "Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь"
+  "pluginDiagnosticsEmptySub": "Вывод консоли, события жизненного цикла и результаты вызовов за этот сеанс приложения появятся здесь",
+  "tagEdit": "Изменить теги",
+  "tagArtist": "Исполнитель",
+  "tagFromFilename": "Заполнить из имён файлов",
+  "tagKeepEmpty": "Пустые поля сохраняют текущие теги.",
+  "tagPreview": "Предпросмотр",
+  "tagNoChanges": "Изменений нет",
+  "tagErrors": "Файлы с ошибками",
+  "tagSearchOnline": "Найти теги в интернете",
+  "tagSearchLyrics": "Найти тексты в интернете",
+  "tagOnlineFailed": "Поиск прерван. Повторите попытку позже.",
+  "tagOnlineNoMatch": "Точное совпадение не найдено",
+  "exportMusic": "Копировать на устройство",
+  "exportUnavailable": "Для некоторых треков нет локальных файлов",
+  "exportFailed": "Не удалось завершить копирование",
+  "exportPlaylistFile": "Копировать существующий плейлист M3U"
 }

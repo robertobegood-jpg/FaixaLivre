@@ -656,5 +656,20 @@
 
   "pluginDiagnostics": "Chẩn đoán",
   "pluginDiagnosticsEmpty": "Chưa có bản ghi chẩn đoán",
-  "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây"
+  "pluginDiagnosticsEmptySub": "Đầu ra bảng điều khiển, sự kiện vòng đời và kết quả gọi hàm trong phiên này sẽ hiển thị tại đây",
+  "tagEdit": "Chỉnh sửa thẻ",
+  "tagArtist": "Nghệ sĩ",
+  "tagFromFilename": "Điền từ tên tệp",
+  "tagKeepEmpty": "Các trường trống giữ nguyên thẻ hiện có.",
+  "tagPreview": "Xem trước",
+  "tagNoChanges": "Không có thay đổi",
+  "tagErrors": "Tệp có lỗi",
+  "tagSearchOnline": "Tìm thẻ trực tuyến",
+  "tagSearchLyrics": "Tìm lời bài hát trực tuyến",
+  "tagOnlineFailed": "Tìm kiếm trực tuyến bị gián đoạn. Vui lòng thử lại sau.",
+  "tagOnlineNoMatch": "Không có kết quả khớp đáng tin cậy",
+  "exportMusic": "Sao chép sang thiết bị",
+  "exportUnavailable": "Một số bài hát không có tệp cục bộ",
+  "exportFailed": "Không thể hoàn tất sao chép",
+  "exportPlaylistFile": "Sao chép danh sách phát M3U có sẵn"
 }

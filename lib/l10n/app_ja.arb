@@ -644,5 +644,20 @@
   "pluginErrSyncIdMismatch": "フォルダ内のプラグイン id は {actual} ですが、{expected} が必要です",
   "pluginDiagnostics": "診断ログ",
   "pluginDiagnosticsEmpty": "診断記録はまだありません",
-  "pluginDiagnosticsEmptySub": "このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます"
+  "pluginDiagnosticsEmptySub": "このアプリセッションのコンソール出力、ライフサイクルイベント、呼び出し結果がここに表示されます",
+  "tagEdit": "タグを編集",
+  "tagArtist": "アーティスト",
+  "tagFromFilename": "ファイル名から入力",
+  "tagKeepEmpty": "空欄の項目は既存のタグが保持されます。",
+  "tagPreview": "プレビュー",
+  "tagNoChanges": "変更なし",
+  "tagErrors": "エラーのあるファイル",
+  "tagSearchOnline": "オンラインでタグを検索",
+  "tagSearchLyrics": "オンラインで歌詞を検索",
+  "tagOnlineFailed": "オンライン検索が中断されました。しばらくしてから再試行してください。",
+  "tagOnlineNoMatch": "信頼できる一致なし",
+  "exportMusic": "デバイスにコピー",
+  "exportUnavailable": "一部の曲にローカルファイルがありません",
+  "exportFailed": "コピーを完了できませんでした",
+  "exportPlaylistFile": "既存のM3Uプレイリストをコピー"
 }

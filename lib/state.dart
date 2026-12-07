@@ -16,6 +16,7 @@ import 'l10n/l10n.dart';
 import 'library_pagination.dart';
 import 'music/local/local_index.dart';
 import 'music/local/local_source.dart';
+import 'music/local/tag_editor.dart';
 import 'music/lrc.dart' as lrc;
 import 'cache/audio_cache.dart';
 import 'cache/image_cache.dart';
@@ -363,6 +364,7 @@ class AppState extends ChangeNotifier {
   /// Can also be set with --dart-define=MUSIC_DIRS=/a:/b (separated by ; on Windows).
   static List<String> defaultMusicFolders() {
     const env = String.fromEnvironment('MUSIC_DIRS');
+    if (env.isEmpty && const bool.fromEnvironment('YPM_PORTABLE')) return [];
     final dirs = env.isNotEmpty
         ? env.split(Platform.isWindows ? ';' : ':')
         : [p.join(_home, 'Music'), p.join(_home, 'Documents', 'Music')];
@@ -382,7 +384,7 @@ class AppState extends ChangeNotifier {
   /// build mode (SWIFT_ACTIVE_COMPILATION_CONDITIONS in the Xcode project on
   /// macOS, `$<CONFIG:Debug|Profile>` in the Linux and Windows CMake).
   static String get _appDirName =>
-      kDebugMode || kProfileMode ? 'YesPlayMusic-dev' : 'YesPlayMusic';
+      kDebugMode || kProfileMode ? '$appName-dev' : appName;
 
   static String _cacheDir() {
     if (_testRoot case final t?) return p.join(t, 'cache');
@@ -431,10 +433,14 @@ class AppState extends ChangeNotifier {
       '$x',
   ];
 
-  /// Hydrates the local library from disk cache immediately, then runs an incremental scan
-  /// only when local mode is active at startup (plugin mode defers disk scanning until needed).
+  /// Opens an indexed local library without walking the music folders.
+  /// With no index, scan on first use of the local source.
   Future<void> initLocalLibrary() async {
     hydrateLocalLibrary();
+    if (local != null) {
+      _localDeferred = false;
+      return;
+    }
     if (localMode) {
       _localDeferred = false;
       await loadLibrary();
@@ -483,11 +489,102 @@ class AppState extends ChangeNotifier {
     await loadLibrary();
   }
 
-  /// Manual "Rescan": forces a full tag & cover re-read and shows a message if still empty.
+  /// Manual rescan discovers added, changed and removed files from the index.
   Future<void> rescanLibrary() async {
-    if (await loadLibrary(forceFull: true) && !hasLibrary) {
+    if (await loadLibrary() && !hasLibrary) {
       showToast(L.sourceNoMusicFound);
     }
+  }
+
+  bool _savingTags = false;
+
+  Future<({int saved, List<String> failed})> saveLocalTags(
+    List<TagEdit> edits,
+  ) async {
+    if (_savingTags) {
+      return (saved: 0, failed: [for (final edit in edits) edit.file.path]);
+    }
+    _savingTags = true;
+    try {
+      final indexed = {
+        for (final entry in local?.entries ?? const <LocalEntry>[]) entry.path,
+      };
+      final result = await writeTagEdits([
+        for (final edit in edits)
+          if (indexed.contains(edit.file.path)) edit,
+      ]);
+      if (result.saved > 0) await _refreshSavedTags(result.paths);
+      return (
+        saved: result.saved,
+        failed: [
+          ...result.failed,
+          for (final edit in edits)
+            if (!indexed.contains(edit.file.path)) edit.file.path,
+        ],
+      );
+    } finally {
+      _savingTags = false;
+    }
+  }
+
+  Future<({int saved, List<String> failed})> saveLocalLyrics(
+    List<LyricEdit> edits,
+  ) async {
+    final indexed = {
+      for (final entry in local?.entries ?? const <LocalEntry>[]) entry.path,
+    };
+    final result = await writeLyricEdits([
+      for (final edit in edits)
+        if (indexed.contains(edit.file.path)) edit,
+    ]);
+    for (final path in result.paths) {
+      final req = DataReq.lyrics('local', path);
+      final key = 'local/${req.path}';
+      _direct.remove(key);
+      _directInflight.remove(key);
+    }
+    final current = track;
+    if (current.ref case final ref?
+        when ref.source == 'local' && result.paths.contains(ref.id)) {
+      _lyricsKey = null;
+      await _loadLyrics(current);
+    }
+    return (
+      saved: result.paths.length,
+      failed: [
+        ...result.failed,
+        for (final edit in edits)
+          if (!indexed.contains(edit.file.path)) edit.file.path,
+      ],
+    );
+  }
+
+  Future<void> _refreshSavedTags(Set<String> paths) async {
+    final current = local;
+    final gen = _scanGen;
+    if (current == null || scanning) {
+      await loadLibrary();
+      return;
+    }
+    final updated = LocalSource(
+      folders: current.folders,
+      cacheDir: current.cacheDir,
+    )..unreadable = current.unreadable;
+    try {
+      await updated.refreshTags(current.entries, paths);
+    } catch (e) {
+      debugPrint('refreshTags: $e');
+      await loadLibrary();
+      return;
+    }
+    if (gen != _scanGen || !identical(current, local)) {
+      await loadLibrary();
+      return;
+    }
+    if (listEquals(current.folders, musicFolders)) {
+      _persistLocalIndex(updated);
+    }
+    await _publishLocalLibrary(updated, gen);
   }
 
   /// Stops the running scan; the library keeps what it had before.
@@ -584,11 +681,7 @@ class AppState extends ChangeNotifier {
         (forceFull ||
             !sameLocalEntries(prevEntries, src.entries) ||
             !File(_localIndexPath()).existsSync())) {
-      try {
-        saveLocalIndex(_localIndexPath(), src.entries);
-      } catch (e) {
-        debugPrint('local_index: $e');
-      }
+      _persistLocalIndex(src);
     }
 
     final unreadableUnchanged = listEquals(unreadableFolders, src.unreadable);
@@ -602,6 +695,18 @@ class AppState extends ChangeNotifier {
       return true;
     }
 
+    return _publishLocalLibrary(src, gen);
+  }
+
+  void _persistLocalIndex(LocalSource src) {
+    try {
+      saveLocalIndex(_localIndexPath(), src.entries);
+    } catch (e) {
+      debugPrint('local_index: $e');
+    }
+  }
+
+  Future<bool> _publishLocalLibrary(LocalSource src, int gen) async {
     if (local != null) await sources.remove(local!.id);
     local = src;
     sources.add(src);
@@ -4671,7 +4776,10 @@ class AppState extends ChangeNotifier {
   List<LyricLine> get lyricLines =>
       _lyricsKey == track.key ? _lyrics : const [];
 
-  bool get hasLyrics => lyricLines.isNotEmpty;
+  String get plainLyrics =>
+      _lyricsKey == track.key ? _lyricsRaw?.plain ?? '' : '';
+
+  bool get hasLyrics => lyricLines.isNotEmpty || plainLyrics.isNotEmpty;
 
   /// Lyrics for the current song are still being fetched from the source (the source supports lyrics and isn't done yet).
   bool get lyricsLoading {

@@ -2182,4 +2182,50 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Output konsol, peristiwa siklus hidup, dan hasil panggilan dari sesi ini akan muncul di sini';
+
+  @override
+  String get tagEdit => 'Edit tag';
+
+  @override
+  String get tagArtist => 'Artis';
+
+  @override
+  String get tagFromFilename => 'Isi dari nama berkas';
+
+  @override
+  String get tagKeepEmpty => 'Kolom kosong mempertahankan tag yang ada.';
+
+  @override
+  String get tagPreview => 'Pratinjau';
+
+  @override
+  String get tagNoChanges => 'Tidak ada perubahan';
+
+  @override
+  String get tagErrors => 'Berkas yang bermasalah';
+
+  @override
+  String get tagSearchOnline => 'Cari tag daring';
+
+  @override
+  String get tagSearchLyrics => 'Cari lirik daring';
+
+  @override
+  String get tagOnlineFailed =>
+      'Pencarian daring terhenti. Coba lagi sebentar lagi.';
+
+  @override
+  String get tagOnlineNoMatch => 'Tidak ada kecocokan yang meyakinkan';
+
+  @override
+  String get exportMusic => 'Salin ke perangkat';
+
+  @override
+  String get exportUnavailable => 'Beberapa lagu tidak memiliki berkas lokal';
+
+  @override
+  String get exportFailed => 'Penyalinan tidak dapat diselesaikan';
+
+  @override
+  String get exportPlaylistFile => 'Salin daftar putar M3U yang ada';
 }

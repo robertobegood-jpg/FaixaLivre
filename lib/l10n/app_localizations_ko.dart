@@ -2145,4 +2145,49 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       '이 앱 세션의 콘솔 출력, 수명 주기 이벤트, 호출 결과가 여기에 표시됩니다';
+
+  @override
+  String get tagEdit => '태그 편집';
+
+  @override
+  String get tagArtist => '아티스트';
+
+  @override
+  String get tagFromFilename => '파일 이름으로 채우기';
+
+  @override
+  String get tagKeepEmpty => '빈 항목은 기존 태그를 유지합니다.';
+
+  @override
+  String get tagPreview => '미리 보기';
+
+  @override
+  String get tagNoChanges => '변경 사항 없음';
+
+  @override
+  String get tagErrors => '오류가 있는 파일';
+
+  @override
+  String get tagSearchOnline => '온라인에서 태그 검색';
+
+  @override
+  String get tagSearchLyrics => '온라인에서 가사 검색';
+
+  @override
+  String get tagOnlineFailed => '온라인 검색이 중단되었습니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get tagOnlineNoMatch => '일치하는 항목을 확인할 수 없음';
+
+  @override
+  String get exportMusic => '기기로 복사';
+
+  @override
+  String get exportUnavailable => '일부 곡의 로컬 파일을 찾을 수 없음';
+
+  @override
+  String get exportFailed => '복사를 완료하지 못했습니다';
+
+  @override
+  String get exportPlaylistFile => '기존 M3U 재생목록 복사';
 }

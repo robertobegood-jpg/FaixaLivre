@@ -2183,4 +2183,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Console output, lifecycle events, and call results from this app session will appear here';
+
+  @override
+  String get tagEdit => 'Edit tags';
+
+  @override
+  String get tagArtist => 'Artist';
+
+  @override
+  String get tagFromFilename => 'Fill from filenames';
+
+  @override
+  String get tagKeepEmpty => 'Blank fields keep the existing tags.';
+
+  @override
+  String get tagPreview => 'Preview';
+
+  @override
+  String get tagNoChanges => 'No changes';
+
+  @override
+  String get tagErrors => 'Files with errors';
+
+  @override
+  String get tagSearchOnline => 'Find tags online';
+
+  @override
+  String get tagSearchLyrics => 'Find lyrics online';
+
+  @override
+  String get tagOnlineFailed =>
+      'The online search stopped early. Try again in a moment.';
+
+  @override
+  String get tagOnlineNoMatch => 'No reliable match';
+
+  @override
+  String get exportMusic => 'Copy to device';
+
+  @override
+  String get exportUnavailable => 'No local file available for some tracks';
+
+  @override
+  String get exportFailed => 'Could not complete the copy';
+
+  @override
+  String get exportPlaylistFile => 'Copy an existing M3U playlist';
 }

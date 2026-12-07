@@ -20,6 +20,7 @@ import '../../sort_order.dart';
 import '../lrc.dart';
 import '../models.dart';
 import '../source.dart';
+import 'metadata.dart';
 import 'mp3_info.dart';
 
 /// Extensions the local source can play → Stream.type.
@@ -218,6 +219,24 @@ class LocalSource extends Source {
     unreadable = failed;
     lastScanParsedCount = parsed;
     _index(list);
+  }
+
+  /// Rebuilds the library after editing files without walking the music folders.
+  Future<void> refreshTags(
+    Iterable<LocalEntry> entries,
+    Set<String> changed,
+  ) async {
+    final cache = cacheDir;
+    final paths = changed.toList();
+    final refreshed = await Isolate.run(() {
+      final covers = <String, String>{};
+      final tags = <String, String>{};
+      return {
+        for (final path in paths)
+          path: _entry(File(path), path, cache, covers, tags, null).$1,
+      };
+    });
+    hydrate([for (final entry in entries) refreshed[entry.path] ?? entry]);
   }
 
   void _index(List<LocalEntry> list) {
@@ -449,15 +468,14 @@ class LocalSource extends Source {
         translation: _readSidecar(base, '.trans.lrc') ?? '',
       );
     }
-    final String embedded;
+    var embedded = '';
     try {
       embedded = tags.readMetadata(File(id)).lyrics ?? '';
     } catch (_) {
-      return const Lyrics();
+      // Sidecar lyrics are still usable when embedded tags cannot be read.
     }
-    // Embedded lyrics may be plain text (no timestamps); then treat it as having no line-by-line lyrics.
-    if (parseLrc(embedded).isEmpty) return const Lyrics();
-    return Lyrics(lrc: embedded);
+    if (parseLrc(embedded).isNotEmpty) return Lyrics(lrc: embedded);
+    return Lyrics(plain: _readSidecar(base, '.lyrics.txt') ?? '');
   });
 
   static String? _readSidecar(String base, String extension) {
@@ -596,9 +614,9 @@ void _folderWorker((SendPort, String, String, Map<String, LocalEntry>) args) {
   // A missing folder (e.g. an unplugged drive or a default that doesn't exist) is just empty.
   if (!root.existsSync()) return out.send(const _Done([], 0));
   final files = <File>[];
-  _walk(root, files, () => out.send(0), isRoot: true);
-  files.sort((a, b) => a.path.compareTo(b.path));
   final folderCovers = <String, String>{};
+  _walk(root, files, folderCovers, () => out.send(0), isRoot: true);
+  files.sort((a, b) => a.path.compareTo(b.path));
   final tagCovers = <String, String>{}; // album key → extracted cover
   final entries = <LocalEntry>[];
   var parsedCount = 0;
@@ -624,6 +642,7 @@ void _folderWorker((SendPort, String, String, Map<String, LocalEntry>) args) {
 void _walk(
   Directory dir,
   List<File> out,
+  Map<String, String> folderCovers,
   void Function() onDir, {
   bool isRoot = false,
 }) {
@@ -635,10 +654,11 @@ void _walk(
     return;
   }
   onDir();
+  folderCovers[p.normalize(dir.absolute.path)] = _coverFrom(items);
   for (final e in items) {
     if (e is Directory) {
       if (!p.basename(e.path).startsWith('.')) {
-        _walk(e, out, onDir);
+        _walk(e, out, folderCovers, onDir);
       }
     } else if (e is File &&
         audioTypes.containsKey(p.extension(e.path).toLowerCase()) &&
@@ -713,30 +733,6 @@ void _fillAlbumArtists(List<LocalEntry> entries) {
   }
 }
 
-tags.AudioMetadata _readScanMetadata(File file) {
-  // The generic MP3 mapping treats TPE2 as the track artist. The public
-  // format-specific metadata keeps TPE1 and TPE2 separate.
-  final mp3 = p.extension(file.path).toLowerCase() == '.mp3'
-      ? tags.readAllMetadata(file, getImage: true)
-      : null;
-  if (mp3 is tags.Mp3Metadata) {
-    return tags.AudioMetadata(
-        file: file,
-        title: mp3.songName,
-        artist: _clean(mp3.leadPerformer) ?? mp3.originalArtist,
-        album: mp3.album,
-        albumArtist: mp3.bandOrOrchestra,
-        year: DateTime(mp3.originalReleaseYear ?? mp3.year ?? 0),
-        discNumber: mp3.discNumber,
-        trackNumber: mp3.trackNumber,
-        duration: mp3.duration,
-      )
-      ..pictures = mp3.pictures
-      ..performers.addAll(mp3.customMetadata['GUEST ARTIST']?.split('/') ?? []);
-  }
-  return tags.readMetadata(file, getImage: true);
-}
-
 (LocalEntry, bool) _entry(
   File f,
   String path,
@@ -772,22 +768,22 @@ tags.AudioMetadata _readScanMetadata(File file) {
 
   tags.AudioMetadata? m;
   try {
-    m = _readScanMetadata(f);
+    m = readLocalMetadata(f, getImage: folderCover.isEmpty);
   } catch (_) {
     m = null;
   }
 
-  final (fileArtist, fileTitle) = _fromFilename(
+  final (fileArtist, fileTitle) = tagsFromFilename(
     p.basenameWithoutExtension(path),
   );
-  final title = _clean(m?.title) ?? fileTitle;
-  var artists = splitArtists(_clean(m?.artist) ?? '');
+  final title = cleanTag(m?.title) ?? fileTitle;
+  var artists = splitArtists(cleanTag(m?.artist) ?? '');
   if (artists.isEmpty && m != null) {
     artists = [for (final s in m.performers) ...splitArtists(s)];
   }
   if (artists.isEmpty && fileArtist.isNotEmpty) artists = [fileArtist];
-  final album = _clean(m?.album) ?? '';
-  final albumArtist = _clean(m?.albumArtist) ?? '';
+  final album = cleanTag(m?.album) ?? '';
+  final albumArtist = cleanTag(m?.albumArtist) ?? '';
 
   final isMp3 = p.extension(path).toLowerCase() == '.mp3';
   final duration = (isMp3 ? infoHeaderDuration(f) : null) ?? m?.duration;
@@ -820,19 +816,6 @@ tags.AudioMetadata _readScanMetadata(File file) {
   );
 }
 
-String? _clean(String? s) {
-  final t = s?.replaceAll('\x00', '').trim();
-  return t == null || t.isEmpty ? null : t;
-}
-
-/// Guesses from the file name when there are no tags: "01. Artist - Title" → (artist, title).
-(String, String) _fromFilename(String name) {
-  final n = name.replaceFirst(RegExp(r'^\d{1,3}[\s.\-_]+'), '');
-  final i = n.indexOf(' - ');
-  if (i <= 0) return ('', n.trim());
-  return (n.substring(0, i).trim(), n.substring(i + 3).trim());
-}
-
 /// Splits multiple artists. A slash only separates names when surrounded by whitespace.
 List<String> splitArtists(String s) => [
   for (final part in s.split(RegExp(r'[;、\x00]|(?<=\s)/(?=\s)')))
@@ -841,13 +824,25 @@ List<String> splitArtists(String s) => [
 
 String _folderCover(String dir) {
   try {
-    for (final f in Directory(dir).listSync().whereType<File>()) {
-      final ext = p.extension(f.path).toLowerCase();
-      final base = p.basenameWithoutExtension(f.path).toLowerCase();
-      if (_coverExts.contains(ext) && _coverNames.contains(base)) return f.path;
-    }
+    return _coverFrom(Directory(dir).listSync(followLinks: false));
   } on FileSystemException {
     // No permission or similar: treat as no cover
+  }
+  return '';
+}
+
+String _coverFrom(Iterable<FileSystemEntity> items) {
+  for (final entity in items) {
+    if (!_coverExts.contains(p.extension(entity.path).toLowerCase()) ||
+        !_coverNames.contains(
+          p.basenameWithoutExtension(entity.path).toLowerCase(),
+        )) {
+      continue;
+    }
+    if (entity is File ||
+        (entity is Link && FileSystemEntity.isFileSync(entity.path))) {
+      return entity.path;
+    }
   }
   return '';
 }

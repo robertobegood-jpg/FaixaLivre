@@ -1544,5 +1544,65 @@
   "pluginDiagnosticsEmpty": "还没有诊断记录",
   "@pluginDiagnosticsEmpty": {"description": "Empty state title in the plugin diagnostics dialog"},
   "pluginDiagnosticsEmptySub": "本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里",
-  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"}
+  "@pluginDiagnosticsEmptySub": {"description": "Empty state explanation in the plugin diagnostics dialog"},
+  "tagEdit": "编辑标签",
+  "@tagEdit": {
+    "description": "Action to edit metadata in local audio files."
+  },
+  "tagArtist": "艺人",
+  "@tagArtist": {
+    "description": "Artist field in the local audio tag editor."
+  },
+  "tagFromFilename": "从文件名填充",
+  "@tagFromFilename": {
+    "description": "Action to suggest missing title and artist using local filenames."
+  },
+  "tagKeepEmpty": "留空的字段将保留原有标签。",
+  "@tagKeepEmpty": {
+    "description": "Explains how empty fields behave when manually editing multiple files."
+  },
+  "tagPreview": "预览",
+  "@tagPreview": {
+    "description": "Action to preview metadata changes before writing the files."
+  },
+  "tagNoChanges": "没有更改",
+  "@tagNoChanges": {
+    "description": "Shown when there are no audio tag changes to save."
+  },
+  "tagErrors": "出错的文件",
+  "@tagErrors": {
+    "description": "Heading for paths that could not be read or updated in the tag editor."
+  },
+  "tagSearchOnline": "在线查找标签",
+  "@tagSearchOnline": {
+    "description": "Action to look for recording metadata online."
+  },
+  "tagSearchLyrics": "在线查找歌词",
+  "@tagSearchLyrics": {
+    "description": "Action to look for lyrics online."
+  },
+  "tagOnlineFailed": "在线搜索中断，请稍后重试。",
+  "@tagOnlineFailed": {
+    "description": "Status when an online lookup fails before checking all tracks."
+  },
+  "tagOnlineNoMatch": "没有可靠的匹配结果",
+  "@tagOnlineNoMatch": {
+    "description": "Heading for tracks without a reliable online result."
+  },
+  "exportMusic": "复制到设备",
+  "@exportMusic": {
+    "description": "Action to copy selected local music to a destination folder."
+  },
+  "exportUnavailable": "部分曲目没有可用的本地文件",
+  "@exportUnavailable": {
+    "description": "Export status when selected music has no local copy."
+  },
+  "exportFailed": "无法完成复制",
+  "@exportFailed": {
+    "description": "Error when copying music to the destination did not finish."
+  },
+  "exportPlaylistFile": "复制已有的 M3U 歌单",
+  "@exportPlaylistFile": {
+    "description": "Action to copy the local audio listed by an existing M3U playlist."
+  }
 }

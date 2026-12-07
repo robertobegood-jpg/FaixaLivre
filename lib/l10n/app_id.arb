@@ -656,5 +656,20 @@
 
   "pluginDiagnostics": "Diagnostik",
   "pluginDiagnosticsEmpty": "Belum ada catatan diagnostik",
-  "pluginDiagnosticsEmptySub": "Output konsol, peristiwa siklus hidup, dan hasil panggilan dari sesi ini akan muncul di sini"
+  "pluginDiagnosticsEmptySub": "Output konsol, peristiwa siklus hidup, dan hasil panggilan dari sesi ini akan muncul di sini",
+  "tagEdit": "Edit tag",
+  "tagArtist": "Artis",
+  "tagFromFilename": "Isi dari nama berkas",
+  "tagKeepEmpty": "Kolom kosong mempertahankan tag yang ada.",
+  "tagPreview": "Pratinjau",
+  "tagNoChanges": "Tidak ada perubahan",
+  "tagErrors": "Berkas yang bermasalah",
+  "tagSearchOnline": "Cari tag daring",
+  "tagSearchLyrics": "Cari lirik daring",
+  "tagOnlineFailed": "Pencarian daring terhenti. Coba lagi sebentar lagi.",
+  "tagOnlineNoMatch": "Tidak ada kecocokan yang meyakinkan",
+  "exportMusic": "Salin ke perangkat",
+  "exportUnavailable": "Beberapa lagu tidak memiliki berkas lokal",
+  "exportFailed": "Penyalinan tidak dapat diselesaikan",
+  "exportPlaylistFile": "Salin daftar putar M3U yang ada"
 }

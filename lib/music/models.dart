@@ -788,11 +788,16 @@ class AudioStream {
 
 /// Lyrics: either LRC text or line-by-line (optionally per-word) [lines]; lines take precedence when present.
 class Lyrics {
-  const Lyrics({this.lrc = '', this.translation = '', this.lines = const []});
-  final String lrc, translation;
+  const Lyrics({
+    this.lrc = '',
+    this.translation = '',
+    this.lines = const [],
+    this.plain = '',
+  });
+  final String lrc, translation, plain;
   final List<LyricLine> lines;
 
-  bool get isEmpty => lrc.isEmpty && lines.isEmpty;
+  bool get isEmpty => lrc.isEmpty && lines.isEmpty && plain.isEmpty;
 
   factory Lyrics.fromJson(Json j) => Lyrics(
     lrc: _s(j['lrc']),

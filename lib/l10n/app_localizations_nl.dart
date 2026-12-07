@@ -2198,4 +2198,50 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Console-uitvoer, levenscyclusgebeurtenissen en aanroepresultaten van deze sessie verschijnen hier';
+
+  @override
+  String get tagEdit => 'Tags bewerken';
+
+  @override
+  String get tagArtist => 'Artiest';
+
+  @override
+  String get tagFromFilename => 'Invullen op basis van bestandsnamen';
+
+  @override
+  String get tagKeepEmpty => 'Lege velden behouden de bestaande tags.';
+
+  @override
+  String get tagPreview => 'Voorbeeld';
+
+  @override
+  String get tagNoChanges => 'Geen wijzigingen';
+
+  @override
+  String get tagErrors => 'Bestanden met fouten';
+
+  @override
+  String get tagSearchOnline => 'Tags online zoeken';
+
+  @override
+  String get tagSearchLyrics => 'Songteksten online zoeken';
+
+  @override
+  String get tagOnlineFailed =>
+      'De online zoekopdracht is onderbroken. Probeer het zo opnieuw.';
+
+  @override
+  String get tagOnlineNoMatch => 'Geen betrouwbare overeenkomst';
+
+  @override
+  String get exportMusic => 'Naar apparaat kopiëren';
+
+  @override
+  String get exportUnavailable => 'Sommige nummers hebben geen lokaal bestand';
+
+  @override
+  String get exportFailed => 'Kopiëren kon niet worden voltooid';
+
+  @override
+  String get exportPlaylistFile => 'Bestaande M3U-afspeellijst kopiëren';
 }

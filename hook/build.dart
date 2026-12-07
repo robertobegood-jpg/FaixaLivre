@@ -13,6 +13,18 @@ void main(List<String> args) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final os = input.config.code.targetOS;
+    // An unpacked Windows SDK can be supplied locally without changing the
+    // system installation. Normal Visual Studio builds resolve it themselves.
+    final sdkFile = File.fromUri(
+      input.packageRoot.resolve('.dart_tool/windows-sdk-root.txt'),
+    );
+    final sdk = os == OS.windows && sdkFile.existsSync()
+        ? sdkFile.readAsLinesSync()
+        : const <String>[];
+    final arch = input.config.code.targetArchitecture == Architecture.arm64
+        ? 'arm64'
+        : 'x64';
+
     await CBuilder.library(
       name: 'ypm_qjs',
       assetName: 'qjs',
@@ -29,6 +41,15 @@ void main(List<String> args) async {
         'native/window_placement.c',
       ],
       includes: ['native'],
+      libraryDirectories: [
+        '.',
+        if (sdk.length == 2)
+          for (final dir in ['um', 'ucrt'])
+            Uri.directory(
+              '${sdk[0]}/Lib/${sdk[1]}/$dir/$arch',
+              windows: true,
+            ).toFilePath(windows: true),
+      ],
       // MSVC 只认 c11/c17，没有 gnu11
       std: os == OS.windows ? 'c11' : 'gnu11',
       // 不定义 QJS_BUILD_LIBC：插件拿不到 std/os 模块，没有文件和进程能力。
@@ -52,7 +73,13 @@ void main(List<String> args) async {
       // MSVC：quickjs-ng 用 <stdatomic.h>，要显式打开 C11 原子操作；
       // 源码注释是 UTF-8 中文，按 UTF-8 读免得在中文系统上报 C4819。
       flags: os == OS.windows
-          ? ['/experimental:c11atomics', '/utf-8']
+          ? [
+              '/experimental:c11atomics',
+              '/utf-8',
+              if (sdk.length == 2)
+                for (final dir in ['ucrt', 'shared', 'um', 'winrt', 'cppwinrt'])
+                  '/I${sdk[0]}/Include/${sdk[1]}/$dir',
+            ]
           : ['-fvisibility=hidden', '-Wno-everything'],
     ).run(
       input: input,

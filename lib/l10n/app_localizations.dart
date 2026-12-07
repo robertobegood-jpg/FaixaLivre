@@ -3828,6 +3828,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'本次应用运行期间的控制台输出、生命周期事件和调用结果会显示在这里'**
   String get pluginDiagnosticsEmptySub;
+
+  /// Action to edit metadata in local audio files.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑标签'**
+  String get tagEdit;
+
+  /// Artist field in the local audio tag editor.
+  ///
+  /// In zh, this message translates to:
+  /// **'艺人'**
+  String get tagArtist;
+
+  /// Action to suggest missing title and artist using local filenames.
+  ///
+  /// In zh, this message translates to:
+  /// **'从文件名填充'**
+  String get tagFromFilename;
+
+  /// Explains how empty fields behave when manually editing multiple files.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空的字段将保留原有标签。'**
+  String get tagKeepEmpty;
+
+  /// Action to preview metadata changes before writing the files.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览'**
+  String get tagPreview;
+
+  /// Shown when there are no audio tag changes to save.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有更改'**
+  String get tagNoChanges;
+
+  /// Heading for paths that could not be read or updated in the tag editor.
+  ///
+  /// In zh, this message translates to:
+  /// **'出错的文件'**
+  String get tagErrors;
+
+  /// Action to look for recording metadata online.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线查找标签'**
+  String get tagSearchOnline;
+
+  /// Action to look for lyrics online.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线查找歌词'**
+  String get tagSearchLyrics;
+
+  /// Status when an online lookup fails before checking all tracks.
+  ///
+  /// In zh, this message translates to:
+  /// **'在线搜索中断，请稍后重试。'**
+  String get tagOnlineFailed;
+
+  /// Heading for tracks without a reliable online result.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可靠的匹配结果'**
+  String get tagOnlineNoMatch;
+
+  /// Action to copy selected local music to a destination folder.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制到设备'**
+  String get exportMusic;
+
+  /// Export status when selected music has no local copy.
+  ///
+  /// In zh, this message translates to:
+  /// **'部分曲目没有可用的本地文件'**
+  String get exportUnavailable;
+
+  /// Error when copying music to the destination did not finish.
+  ///
+  /// In zh, this message translates to:
+  /// **'无法完成复制'**
+  String get exportFailed;
+
+  /// Action to copy the local audio listed by an existing M3U playlist.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制已有的 M3U 歌单'**
+  String get exportPlaylistFile;
 }
 
 class _AppLocalizationsDelegate

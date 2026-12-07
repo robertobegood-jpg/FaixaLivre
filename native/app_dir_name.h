@@ -1,4 +1,4 @@
-// App data directory name ("YesPlayMusic" in release, "YesPlayMusic-dev" in
+// App data directory name ("FaixaLivre" in release, "FaixaLivre-dev" in
 // debug/profile builds), shared by the native runners. Debug and profile
 // builds compile with YPM_DEV defined — on macOS through SWIFT_ACTIVE_
 // COMPILATION_CONDITIONS in the Xcode project (used only by Swift, which does
@@ -10,11 +10,11 @@
 #define YPM_APP_DIR_NAME_H
 
 #ifdef YPM_DEV
-#define YPM_APP_DIR_NAME "YesPlayMusic-dev"
-#define YPM_APP_DIR_NAME_W L"YesPlayMusic-dev"
+#define YPM_APP_DIR_NAME "FaixaLivre-dev"
+#define YPM_APP_DIR_NAME_W L"FaixaLivre-dev"
 #else
-#define YPM_APP_DIR_NAME "YesPlayMusic"
-#define YPM_APP_DIR_NAME_W L"YesPlayMusic"
+#define YPM_APP_DIR_NAME "FaixaLivre"
+#define YPM_APP_DIR_NAME_W L"FaixaLivre"
 #endif
 
 #endif  // YPM_APP_DIR_NAME_H

@@ -2196,4 +2196,51 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'La salida de consola, los eventos de ciclo de vida y los resultados de llamadas de esta sesión aparecerán aquí';
+
+  @override
+  String get tagEdit => 'Editar etiquetas';
+
+  @override
+  String get tagArtist => 'Artista';
+
+  @override
+  String get tagFromFilename => 'Rellenar con los nombres de archivo';
+
+  @override
+  String get tagKeepEmpty =>
+      'Los campos vacíos conservan las etiquetas existentes.';
+
+  @override
+  String get tagPreview => 'Vista previa';
+
+  @override
+  String get tagNoChanges => 'Sin cambios';
+
+  @override
+  String get tagErrors => 'Archivos con errores';
+
+  @override
+  String get tagSearchOnline => 'Buscar etiquetas en línea';
+
+  @override
+  String get tagSearchLyrics => 'Buscar letras en línea';
+
+  @override
+  String get tagOnlineFailed =>
+      'La búsqueda en línea se interrumpió. Vuelve a intentarlo en unos instantes.';
+
+  @override
+  String get tagOnlineNoMatch => 'Sin coincidencia fiable';
+
+  @override
+  String get exportMusic => 'Copiar al dispositivo';
+
+  @override
+  String get exportUnavailable => 'Algunas canciones no tienen archivo local';
+
+  @override
+  String get exportFailed => 'No se pudo completar la copia';
+
+  @override
+  String get exportPlaylistFile => 'Copiar una lista M3U existente';
 }

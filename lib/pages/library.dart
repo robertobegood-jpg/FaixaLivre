@@ -19,6 +19,8 @@ import 'common.dart';
 import 'settings.dart' show openPluginSettings;
 import 'remote.dart' show Notice, errorText;
 import 'links.dart';
+import 'tag_editor.dart';
+import 'music_export.dart';
 
 /// Height of the library header (tab row); page content starts below it.
 const _headerH = 122.0;
@@ -1631,6 +1633,8 @@ class _SongsBodyState extends State<_SongsBody> {
   String? _rowsLocale;
   String? _rowsDay;
   _SongRowsData? _rowsData;
+  bool _selectingTags = false;
+  final _tagSelection = <String>{};
 
   String _restorationKey(AppState app) => scrollRestoreKey([
     'library',
@@ -1761,6 +1765,23 @@ class _SongsBodyState extends State<_SongsBody> {
     );
     final descending = app.songSortDescending;
     final tracks = _sortedFor(lib.tracks, sort, descending);
+    final selectingTags = app.localMode && _selectingTags;
+    String? editablePath(Track track) {
+      final ref = track.ref;
+      return ref != null && ref.source == 'local' ? ref.id : null;
+    }
+
+    final selected = selectingTags
+        ? [
+            for (final track in tracks)
+              if (editablePath(track) case final path?)
+                if (_tagSelection.contains(path)) path,
+          ]
+        : const <String>[];
+    void stopSelecting() => setState(() {
+      _selectingTags = false;
+      _tagSelection.clear();
+    });
     final playable = [
       for (final track in tracks)
         if (!(track.ref?.unavailable ?? false)) track,
@@ -1816,7 +1837,49 @@ class _SongsBodyState extends State<_SongsBody> {
                       app.playList(playable, from: 'library', shuffled: true),
                 ),
                 const Spacer(),
-                tx(_hours(seconds, l), 13, w: w600, c: P.faint),
+                if (app.localMode && !selectingTags)
+                  IconBtn(
+                    'folder',
+                    tip: l.exportPlaylistFile,
+                    onTap: () => exportExistingPlaylistFile(context),
+                  ),
+                if (selectingTags) ...[
+                  IconBtn(
+                    'folder',
+                    tip: l.exportMusic,
+                    onTap: selected.isEmpty
+                        ? null
+                        : () {
+                            exportTracks(context, l.tabSongs, [
+                              for (final track in tracks)
+                                if (_tagSelection.contains(track.ref?.id))
+                                  track,
+                            ]);
+                          },
+                  ),
+                  if (selected.isNotEmpty)
+                    tx(l.countSongs(selected.length), 13, w: w600, c: P.faint),
+                  const SizedBox(width: 8),
+                  IconBtn('close', tip: l.actionCancel, onTap: stopSelecting),
+                ] else
+                  tx(_hours(seconds, l), 13, w: w600, c: P.faint),
+                if (app.localMode &&
+                    (selectingTags ||
+                        tracks.any((t) => editablePath(t) != null))) ...[
+                  const SizedBox(width: 8),
+                  SoftPill(
+                    label: l.tagEdit,
+                    icon: 'edit',
+                    onTap: selectingTags
+                        ? selected.isEmpty
+                              ? null
+                              : () {
+                                  openTagEditor(context, selected);
+                                  stopSelecting();
+                                }
+                        : () => setState(() => _selectingTags = true),
+                  ),
+                ],
               ],
             ),
           ),
@@ -1882,11 +1945,23 @@ class _SongsBodyState extends State<_SongsBody> {
                             ),
                           );
                         }
+                        final track = tracks[r.n - 1];
+                        final path = selectingTags ? editablePath(track) : null;
                         return FadeIn(
                           delay: math.min(i, 12) * 25,
                           child: _SongRowView(
                             row: r,
-                            track: tracks[r.n - 1],
+                            track: track,
+                            selectingTags: selectingTags,
+                            selected:
+                                path != null && _tagSelection.contains(path),
+                            onSelect: path == null
+                                ? null
+                                : () => setState(() {
+                                    if (!_tagSelection.add(path)) {
+                                      _tagSelection.remove(path);
+                                    }
+                                  }),
                             onPlay: () {
                               final start = playable.indexOf(tracks[r.n - 1]);
                               if (start < 0) return;
@@ -2040,9 +2115,14 @@ class _SongRowView extends StatelessWidget {
     required this.row,
     required this.track,
     required this.onPlay,
+    required this.selectingTags,
+    required this.selected,
+    this.onSelect,
   });
   final SongRow row;
   final Track track;
+  final bool selectingTags, selected;
+  final VoidCallback? onSelect;
 
   /// Plays from this song (the whole list goes into the queue).
   final VoidCallback onPlay;
@@ -2057,8 +2137,10 @@ class _SongRowView extends StatelessWidget {
     void play() => playing ? app.togglePlay() : onPlay();
     return Tap(
       key: ValueKey('song-row-${row.n}-${track.key}'),
-      onDoubleTap: off ? null : play,
-      onMenu: (p) => showMenu(context, p, trackMenu(context, track)),
+      onDoubleTap: off || selectingTags ? null : play,
+      onMenu: selectingTags
+          ? null
+          : (p) => showMenu(context, p, trackMenu(context, track)),
       builder: (_, h, _) => AnimatedContainer(
         duration: fast,
         height: 52,
@@ -2068,15 +2150,49 @@ class _SongRowView extends StatelessWidget {
         ),
         child: Row(
           children: [
-            RowIndex(
-              n: s.n,
-              hover: h && !off,
-              current: playing,
-              playing: app.playing,
-              width: 48,
-              align: Alignment.center,
-              onTap: off ? null : play,
-            ),
+            if (selectingTags)
+              SizedBox(
+                width: 48,
+                child: onSelect == null
+                    ? null
+                    : Tap(
+                        selected: selected,
+                        semanticLabel: s.title,
+                        onTap: onSelect,
+                        builder: (_, _, _) => Center(
+                          child: Container(
+                            width: 18,
+                            height: 18,
+                            alignment: Alignment.center,
+                            decoration: squircle(
+                              4,
+                              color: selected ? accent : P.surface,
+                              side: BorderSide(
+                                color: selected ? accent : P.faint,
+                              ),
+                            ),
+                            child: selected
+                                ? tx(
+                                    '\u2713',
+                                    12,
+                                    w: w700,
+                                    c: const Color(0xFF000000),
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+              )
+            else
+              RowIndex(
+                n: s.n,
+                hover: h && !off,
+                current: playing,
+                playing: app.playing,
+                width: 48,
+                align: Alignment.center,
+                onTap: off ? null : play,
+              ),
             Cover(s.cover, w: 40, h: 40, r: 8),
             const SizedBox(width: 12),
             SizedBox(

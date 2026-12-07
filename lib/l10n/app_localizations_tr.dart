@@ -2183,4 +2183,50 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Bu oturumdaki konsol çıktıları, yaşam döngüsü olayları ve çağrı sonuçları burada görünür';
+
+  @override
+  String get tagEdit => 'Etiketleri düzenle';
+
+  @override
+  String get tagArtist => 'Sanatçı';
+
+  @override
+  String get tagFromFilename => 'Dosya adlarından doldur';
+
+  @override
+  String get tagKeepEmpty => 'Boş alanlar mevcut etiketleri korur.';
+
+  @override
+  String get tagPreview => 'Önizleme';
+
+  @override
+  String get tagNoChanges => 'Değişiklik yok';
+
+  @override
+  String get tagErrors => 'Hatalı dosyalar';
+
+  @override
+  String get tagSearchOnline => 'Etiketleri çevrimiçi bul';
+
+  @override
+  String get tagSearchLyrics => 'Şarkı sözlerini çevrimiçi bul';
+
+  @override
+  String get tagOnlineFailed =>
+      'Çevrimiçi arama kesildi. Biraz sonra tekrar deneyin.';
+
+  @override
+  String get tagOnlineNoMatch => 'Güvenilir eşleşme bulunamadı';
+
+  @override
+  String get exportMusic => 'Cihaza kopyala';
+
+  @override
+  String get exportUnavailable => 'Bazı parçaların yerel dosyası yok';
+
+  @override
+  String get exportFailed => 'Kopyalama tamamlanamadı';
+
+  @override
+  String get exportPlaylistFile => 'Mevcut M3U çalma listesini kopyala';
 }

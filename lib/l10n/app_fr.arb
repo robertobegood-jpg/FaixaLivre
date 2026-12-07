@@ -644,5 +644,20 @@
   "pluginErrSyncIdMismatch": "Le dossier contient le plugin « {actual} » au lieu de « {expected} »",
   "pluginDiagnostics": "Diagnostic",
   "pluginDiagnosticsEmpty": "Aucun diagnostic pour le moment",
-  "pluginDiagnosticsEmptySub": "Les messages console, événements de cycle de vie et résultats d’appels de cette session apparaîtront ici"
+  "pluginDiagnosticsEmptySub": "Les messages console, événements de cycle de vie et résultats d’appels de cette session apparaîtront ici",
+  "tagEdit": "Modifier les tags",
+  "tagArtist": "Artiste",
+  "tagFromFilename": "Remplir à partir des noms de fichier",
+  "tagKeepEmpty": "Les champs vides conservent les tags existants.",
+  "tagPreview": "Aperçu",
+  "tagNoChanges": "Aucun changement",
+  "tagErrors": "Fichiers en erreur",
+  "tagSearchOnline": "Rechercher des tags en ligne",
+  "tagSearchLyrics": "Rechercher des paroles en ligne",
+  "tagOnlineFailed": "La recherche en ligne a été interrompue. Réessayez dans un instant.",
+  "tagOnlineNoMatch": "Aucune correspondance fiable",
+  "exportMusic": "Copier sur un appareil",
+  "exportUnavailable": "Certains titres n’ont pas de fichier local",
+  "exportFailed": "Impossible de terminer la copie",
+  "exportPlaylistFile": "Copier une liste M3U existante"
 }

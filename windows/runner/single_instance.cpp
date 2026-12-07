@@ -8,12 +8,21 @@ namespace {
 // the per-user %APPDATA%, but activation can only target a window in the
 // same session anyway; cross-user single instance is neither possible (no
 // window to message) nor desirable on a multi-user machine.
+#ifdef YPM_PORTABLE_BUILD
 constexpr wchar_t kMutexName[] =
-    L"Local\\YesPlayMusic-0xTangerine-SingleInstance";
+    L"Local\\FaixaLivre-Portable-SingleInstance";
 constexpr wchar_t kMessageName[] =
-    L"YesPlayMusic-0xTangerine-ActivateInstance";
+    L"FaixaLivre-Portable-ActivateInstance";
 constexpr wchar_t kWindowPropertyName[] =
-    L"YesPlayMusic-0xTangerine-InstanceWindow";
+    L"FaixaLivre-Portable-InstanceWindow";
+#else
+constexpr wchar_t kMutexName[] =
+    L"Local\\FaixaLivre-SingleInstance";
+constexpr wchar_t kMessageName[] =
+    L"FaixaLivre-ActivateInstance";
+constexpr wchar_t kWindowPropertyName[] =
+    L"FaixaLivre-InstanceWindow";
+#endif
 
 // Time to wait for the primary instance's window to appear and answer. The
 // window only pumps messages once Flutter startup finishes, which can take

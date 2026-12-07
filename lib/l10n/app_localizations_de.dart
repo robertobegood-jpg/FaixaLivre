@@ -2204,4 +2204,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pluginDiagnosticsEmptySub =>
       'Konsolenausgaben, Lebenszyklusereignisse und Aufrufergebnisse dieser App-Sitzung erscheinen hier';
+
+  @override
+  String get tagEdit => 'Tags bearbeiten';
+
+  @override
+  String get tagArtist => 'Interpret';
+
+  @override
+  String get tagFromFilename => 'Aus Dateinamen ausfüllen';
+
+  @override
+  String get tagKeepEmpty => 'Leere Felder belassen die vorhandenen Tags.';
+
+  @override
+  String get tagPreview => 'Vorschau';
+
+  @override
+  String get tagNoChanges => 'Keine Änderungen';
+
+  @override
+  String get tagErrors => 'Dateien mit Fehlern';
+
+  @override
+  String get tagSearchOnline => 'Tags online suchen';
+
+  @override
+  String get tagSearchLyrics => 'Liedtexte online suchen';
+
+  @override
+  String get tagOnlineFailed =>
+      'Die Onlinesuche wurde unterbrochen. Versuche es gleich erneut.';
+
+  @override
+  String get tagOnlineNoMatch => 'Keine eindeutige Übereinstimmung';
+
+  @override
+  String get exportMusic => 'Auf Gerät kopieren';
+
+  @override
+  String get exportUnavailable => 'Einige Titel sind lokal nicht verfügbar';
+
+  @override
+  String get exportFailed => 'Kopiervorgang konnte nicht abgeschlossen werden';
+
+  @override
+  String get exportPlaylistFile => 'Vorhandene M3U-Wiedergabeliste kopieren';
 }

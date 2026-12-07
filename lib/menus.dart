@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import 'data.dart';
 import 'l10n/l10n.dart';
+import 'music/local/tag_editor.dart';
 import 'music/models.dart' as m;
 import 'music/source.dart' show Op;
 import 'pages/common.dart' show askName, confirmAction;
+import 'pages/tag_editor.dart';
+import 'pages/music_export.dart';
 import 'state.dart';
 import 'ui.dart';
 
@@ -175,6 +178,24 @@ MenuSpec trackMenu(
           ),
       ],
       [
+        if (r.source == 'local' && supportsTagEditing(r.id))
+          MenuItem(
+            'edit',
+            l.tagEdit,
+            onTap: () => openTagEditor(context, [r.id]),
+          ),
+        if (r.source == 'local') ...[
+          MenuItem(
+            'search',
+            l.tagSearchLyrics,
+            onTap: () => openTagEditor(context, [r.id], searchLyrics: true),
+          ),
+          MenuItem(
+            'folder',
+            l.exportMusic,
+            onTap: () => exportTracks(context, t.title, [t]),
+          ),
+        ],
         if (playlist.isNotEmpty && can(Op.removeFromPlaylist))
           MenuItem(
             'close',
@@ -223,6 +244,11 @@ MenuSpec albumMenu(BuildContext context, Album al) {
       ? app.sources[al.id.substring(1, i)]
       : null;
   final saved = app.savedAlbums.contains(al.id);
+  final localTracks = [
+    for (final track in app.albumTracks(al.id) ?? const <Track>[])
+      if (track.ref?.source == 'local') track,
+  ];
+  final paths = localTracks.map((track) => track.ref!.id).toList();
   return MenuSpec(
     title: al.title,
     subtitle: al.artist,
@@ -247,6 +273,23 @@ MenuSpec albumMenu(BuildContext context, Album al) {
             saved ? l.actionUnsave : l.actionSaveAlbum,
             onTap: () => app.toggleSaveAlbum(al),
           ),
+        if (paths.isNotEmpty) ...[
+          MenuItem(
+            'edit',
+            l.tagEdit,
+            onTap: () => openTagEditor(context, paths),
+          ),
+          MenuItem(
+            'search',
+            l.tagSearchLyrics,
+            onTap: () => openTagEditor(context, paths, searchLyrics: true),
+          ),
+          MenuItem(
+            'folder',
+            l.exportMusic,
+            onTap: () => exportTracks(context, al.title, localTracks),
+          ),
+        ],
         if (al.artistRoute.isNotEmpty)
           MenuItem(
             'user',
@@ -346,6 +389,7 @@ MenuSpec playlistMenu(
   VoidCallback? onToggleSave,
   VoidCallback? onRename,
   VoidCallback? onDelete,
+  VoidCallback? onExport,
 }) {
   final app = context.appRead;
   final l = context.l10n;
@@ -367,6 +411,8 @@ MenuSpec playlistMenu(
               },
         ),
       ],
+      if (onExport != null)
+        [MenuItem('folder', l.exportMusic, onTap: onExport)],
       if (onToggleSave != null)
         [
           MenuItem(
