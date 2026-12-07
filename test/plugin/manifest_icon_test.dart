@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:yesplaymusic/plugin/manifest.dart';
 
 void main() {
@@ -8,7 +9,7 @@ void main() {
   test('icon 是插件目录里的图片', () {
     expect(
       PluginManifest.parse(json('"assets/icon.png"')).icon,
-      'assets/icon.png',
+      p.join('assets', 'icon.png'),
     );
     expect(PluginManifest.parse(json('"Logo.PNG"')).icon, 'Logo.PNG');
     expect(PluginManifest.parse(json('null')).icon, '');

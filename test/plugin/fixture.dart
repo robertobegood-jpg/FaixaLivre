@@ -104,7 +104,7 @@ export function lyrics({ id }) {
   throw e;
 }
 export function stream({ id, quality }) {
-  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? `file://${host.dir}/index.js` : host.setting("server") + "/bin?q=" + quality };
+  return { url: id === "bad" ? "file:///etc/hosts" : id === "own" ? OWN_AUDIO_URI : host.setting("server") + "/bin?q=" + quality };
 }
 export function escape() { return import("../../outside.js"); }
 export function nowPlaying({ track }) { host.storage.set("k", ["now", track]); }
@@ -141,7 +141,13 @@ String writeFixture(
       ],
     }),
   );
-  w('index.js', fixtureJs);
+  w(
+    'index.js',
+    fixtureJs.replaceFirst(
+      'OWN_AUDIO_URI',
+      jsonEncode(Uri.file(p.join(dir, 'index.js')).toString()),
+    ),
+  );
   w(
     'lib/util.js',
     'export const helper = (x) => ({ id: x.id, name: x.name, artists: [] });',

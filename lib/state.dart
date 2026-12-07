@@ -492,9 +492,14 @@ class AppState extends ChangeNotifier {
 
   /// Manual rescan discovers added, changed and removed files from the index.
   Future<void> rescanLibrary() async {
-    if (await loadLibrary() && !hasLibrary) {
-      showToast(L.sourceNoMusicFound);
+    final previous = local;
+    if (!await loadLibrary() || _disposed) return;
+    final source = local;
+    if (source != null && identical(source, previous)) {
+      // A sidecar may change even when the indexed audio files are unchanged.
+      _refreshLocalLyrics(source);
     }
+    if (!hasLibrary) showToast(L.sourceNoMusicFound);
   }
 
   bool _savingTags = false;
@@ -711,17 +716,7 @@ class AppState extends ChangeNotifier {
     if (local != null) await sources.remove(local!.id);
     local = src;
     sources.add(src);
-    final lyricsPrefix = '${src.id}/lyrics/';
-    _direct.removeWhere((key, _) => key.startsWith(lyricsPrefix));
-    _directInflight.removeWhere((key, _) => key.startsWith(lyricsPrefix));
-    final current = track;
-    final ref = current.ref;
-    if (ref != null &&
-        ref.source == src.id &&
-        !src.unreadable.any((folder) => p.isWithin(folder, ref.id))) {
-      _lyricsKey = null;
-      unawaited(_loadLyrics(current));
-    }
+    _refreshLocalLyrics(src);
 
     final out = _buildLocalShelf(src);
     if (gen != _scanGen) return false;
@@ -734,6 +729,20 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  void _refreshLocalLyrics(LocalSource src) {
+    final lyricsPrefix = '${src.id}/lyrics/';
+    _direct.removeWhere((key, _) => key.startsWith(lyricsPrefix));
+    _directInflight.removeWhere((key, _) => key.startsWith(lyricsPrefix));
+    final current = track;
+    final ref = current.ref;
+    if (ref != null &&
+        ref.source == src.id &&
+        !src.unreadable.any((folder) => p.isWithin(folder, ref.id))) {
+      _lyricsKey = null;
+      unawaited(_loadLyrics(current));
+    }
   }
 
   // ───── Plugins ─────
@@ -1968,7 +1977,7 @@ class AppState extends ChangeNotifier {
       s,
       lib,
       s.can(Op.library),
-      () => _libraries[s.id] != lib,
+      () => _disposed || _libraries[s.id] != lib,
     ).whenComplete(() => lib.refreshing = false);
   }
 
@@ -1989,7 +1998,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> _loadLibrary(Source s, SourceLibrary lib) async {
-    bool stale() => _libraries[s.id] != lib;
+    bool stale() => _disposed || _libraries[s.id] != lib;
+    if (stale()) return;
     Future<void> part(String name, Future<void> Function() load) async {
       lib.loading.add(name);
       lib.errors.remove(name);
