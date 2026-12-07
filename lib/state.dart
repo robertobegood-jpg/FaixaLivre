@@ -44,6 +44,7 @@ import 'shortcut_config.dart';
 import 'sort_order.dart';
 import 'system.dart';
 import 'theme.dart';
+import 'version.dart' show appName;
 import 'ui.dart' show showToast;
 import 'ui/scroll_restoration.dart';
 import 'version.dart' show compareVersions;

@@ -147,9 +147,9 @@ final class WindowFrameStore {
   /// Profile Xcode configurations (matching AppState._appDirName on the Dart
   /// side), so a dev binary keeps its window state out of the release folder.
   #if YPM_DEV
-    private static let appDirName = "YesPlayMusic-dev"
+    private static let appDirName = "FaixaLivre-dev"
   #else
-    private static let appDirName = "YesPlayMusic"
+    private static let appDirName = "FaixaLivre"
   #endif
 
   private let url = URL(
