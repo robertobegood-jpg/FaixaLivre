@@ -5,18 +5,62 @@ import 'package:audio_metadata_reader/audio_metadata_reader.dart' as tags;
 import 'package:path/path.dart' as p;
 
 import 'metadata.dart';
+import 'native_tags.dart';
 import 'wave_tags.dart';
 
 typedef TrackTags = ({String title, String artist, String album});
 typedef TagChanges = ({String? title, String? artist, String? album});
 
-bool supportsTagEditing(String path) => const {
-  '.mp3',
-  '.flac',
-  '.m4a',
-  '.wav',
-  '.ape',
-}.contains(p.extension(path).toLowerCase());
+enum AudioTagField {
+  title('TITLE'),
+  artist('ARTIST'),
+  album('ALBUM'),
+  albumArtist('ALBUMARTIST'),
+  genre('GENRE'),
+  date('DATE'),
+  track('TRACKNUMBER'),
+  disc('DISCNUMBER'),
+  composer('COMPOSER'),
+  comment('COMMENT'),
+  bpm('BPM'),
+  isrc('ISRC');
+
+  const AudioTagField(this.key);
+  final String key;
+}
+
+const _basicFields = [
+  AudioTagField.title,
+  AudioTagField.artist,
+  AudioTagField.album,
+];
+
+List<AudioTagField> editableTagFields(String path) {
+  final ext = p.extension(path).toLowerCase();
+  if (NativeTags.instance != null &&
+      const {
+        '.mp3',
+        '.flac',
+        '.m4a',
+        '.mp4',
+        '.wav',
+        '.ape',
+        '.ogg',
+        '.opus',
+        '.aif',
+        '.aiff',
+        '.wv',
+        '.wma',
+        '.alac',
+      }.contains(ext)) {
+    return AudioTagField.values;
+  }
+  return const {'.mp3', '.flac', '.m4a', '.wav', '.ape'}.contains(ext)
+      ? _basicFields
+      : const [];
+}
+
+bool supportsTagEditing(String path) => editableTagFields(path).isNotEmpty;
 
 class TagFile {
   const TagFile(
@@ -25,10 +69,19 @@ class TagFile {
     this.modified,
     this.size, {
     this.durationMs = 0,
+    this.fields = const {},
   });
 
   final String path;
   final TrackTags values;
+  final Map<AudioTagField, String> fields;
+
+  String valueOf(AudioTagField field) => switch (field) {
+    AudioTagField.title => values.title,
+    AudioTagField.artist => values.artist,
+    AudioTagField.album => values.album,
+    _ => fields[field] ?? '',
+  };
   final DateTime modified;
   final int size;
   final int durationMs;
@@ -37,7 +90,7 @@ class TagFile {
 typedef OnlineLyrics = ({String text, bool synced});
 typedef LyricEdit = ({TagFile file, OnlineLyrics lyrics});
 
-typedef TagEdit = ({TagFile file, TagChanges changes});
+typedef TagEdit = ({TagFile file, Map<AudioTagField, String> changes});
 
 Future<({List<TagFile> files, List<String> failed})> readTagFiles(
   List<String> paths,
@@ -47,7 +100,18 @@ Future<({List<TagFile> files, List<String> failed})> readTagFiles(
   for (final path in paths.toSet()) {
     try {
       final stat = _audioStat(path);
-      final tags = readLocalMetadata(File(path), getImage: false);
+      final supported = editableTagFields(path);
+      tags.AudioMetadata? metadata;
+      try {
+        metadata = readLocalMetadata(File(path), getImage: false);
+      } catch (_) {
+        if (supported.length <= _basicFields.length) rethrow;
+      }
+      final native = supported.length > _basicFields.length
+          ? NativeTags.instance!.read(path, supported.map((field) => field.key))
+          : const <String, List<String>>{};
+      String value(AudioTagField field, [String? fallback]) =>
+          native[field.key]?.firstOrNull ?? fallback ?? '';
       final current = _audioStat(path);
       if (stat.modified != current.modified || stat.size != current.size) {
         throw StateError('File changed while reading tags');
@@ -56,13 +120,17 @@ Future<({List<TagFile> files, List<String> failed})> readTagFiles(
         TagFile(
           path,
           (
-            title: tags.title ?? '',
-            artist: tags.artist ?? '',
-            album: tags.album ?? '',
+            title: value(AudioTagField.title, metadata?.title),
+            artist: value(AudioTagField.artist, metadata?.artist),
+            album: value(AudioTagField.album, metadata?.album),
           ),
           stat.modified,
           stat.size,
-          durationMs: tags.duration?.inMilliseconds ?? 0,
+          durationMs: metadata?.duration?.inMilliseconds ?? 0,
+          fields: {
+            for (final field in supported.skip(_basicFields.length))
+              field: value(field),
+          },
         ),
       );
     } catch (_) {
@@ -85,18 +153,23 @@ TagChanges suggestTags(TagFile file) {
   );
 }
 
-TagEdit? planTagEdit(TagFile file, TagChanges requested) {
-  final changes = (
-    title: requested.title == file.values.title ? null : requested.title,
-    artist: requested.artist == file.values.artist ? null : requested.artist,
-    album: requested.album == file.values.album ? null : requested.album,
-  );
-  if (changes.title == null &&
-      changes.artist == null &&
-      changes.album == null) {
-    return null;
-  }
-  return (file: file, changes: changes);
+TagEdit? planTagEdit(
+  TagFile file,
+  TagChanges requested, {
+  Map<AudioTagField, String> fields = const {},
+}) {
+  final wanted = {
+    AudioTagField.title: ?requested.title,
+    AudioTagField.artist: ?requested.artist,
+    AudioTagField.album: ?requested.album,
+    ...fields,
+  };
+  final changes = {
+    for (final field in editableTagFields(file.path))
+      if (wanted[field] case final value? when value != file.valueOf(field))
+        field: value,
+  };
+  return changes.isEmpty ? null : (file: file, changes: changes);
 }
 
 Future<({int saved, Set<String> paths, List<String> failed})> writeTagEdits(
@@ -130,35 +203,51 @@ FileStat _audioStat(String path) {
   return FileStat.statSync(path);
 }
 
-void _writeVerified(TagFile original, TagChanges changes) {
+void _writeVerified(TagFile original, Map<AudioTagField, String> changes) {
   final file = File(original.path);
   // Keep the library writer's temporary filename inside a directory we own.
   final staging = file.parent.createTempSync('.ypm-tags-');
   final copy = File(p.join(staging.path, p.basename(file.path)));
   try {
-    if (p.extension(file.path).toLowerCase() == '.wav') {
-      writeWaveTags(file, copy, {
-        'INAM': changes.title,
-        'IART': changes.artist,
-        'IPRD': changes.album,
-      });
+    final native = editableTagFields(file.path).length > _basicFields.length
+        ? NativeTags.instance
+        : null;
+    final title = changes[AudioTagField.title];
+    final artist = changes[AudioTagField.artist];
+    final album = changes[AudioTagField.album];
+    if (native != null) {
+      file.copySync(copy.path);
+      final edits = {
+        for (final MapEntry(:key, :value) in changes.entries) key.key: value,
+      };
+      native.write(copy.path, edits);
+      final actual = native.read(copy.path, edits.keys);
+      if (edits.entries.any(
+        (entry) => (actual[entry.key]?.firstOrNull ?? '') != entry.value,
+      )) {
+        throw StateError('The format did not retain the requested tags');
+      }
+    } else if (p.extension(file.path).toLowerCase() == '.wav') {
+      writeWaveTags(file, copy, {'INAM': title, 'IART': artist, 'IPRD': album});
     } else {
       file.copySync(copy.path);
       final metadata = tags.readAllMetadata(copy);
-      if (changes.title case final value?) metadata.setTitle(value);
-      if (changes.artist case final value?) metadata.setArtist(value);
-      if (changes.album case final value?) metadata.setAlbum(value);
+      if (title case final value?) metadata.setTitle(value);
+      if (artist case final value?) metadata.setArtist(value);
+      if (album case final value?) metadata.setAlbum(value);
       if (metadata is tags.Mp3Metadata) {
         tags.Id3v4Writer().write(copy, metadata);
       } else {
         tags.replaceMetadata(copy, metadata);
       }
     }
-    final actual = readLocalMetadata(copy, getImage: false);
-    if ((actual.title ?? '') != (changes.title ?? original.values.title) ||
-        (actual.artist ?? '') != (changes.artist ?? original.values.artist) ||
-        (actual.album ?? '') != (changes.album ?? original.values.album)) {
-      throw StateError('The format did not retain the requested tags');
+    if (native == null) {
+      final actual = readLocalMetadata(copy, getImage: false);
+      if ((actual.title ?? '') != (title ?? original.values.title) ||
+          (actual.artist ?? '') != (artist ?? original.values.artist) ||
+          (actual.album ?? '') != (album ?? original.values.album)) {
+        throw StateError('The format did not retain the requested tags');
+      }
     }
     final current = _audioStat(file.path);
     if (current.modified != original.modified ||

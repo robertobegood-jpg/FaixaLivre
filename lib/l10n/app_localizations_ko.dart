@@ -2190,4 +2190,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => '기존 M3U 재생목록 복사';
+
+  @override
+  String get tabAlbumArtists => '앨범 아티스트';
+
+  @override
+  String get sortAlbumArtistAZ => '앨범 아티스트 A–Z';
+
+  @override
+  String get sortAlbumArtistZA => '앨범 아티스트 Z–A';
+
+  @override
+  String get tagAlbumArtist => '앨범 아티스트';
+
+  @override
+  String get tagGenre => '장르';
+
+  @override
+  String get tagDate => '발매일';
+
+  @override
+  String get tagTrackNumber => '트랙 번호';
+
+  @override
+  String get tagDiscNumber => '디스크 번호';
+
+  @override
+  String get tagComposer => '작곡가';
+
+  @override
+  String get tagComment => '설명';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

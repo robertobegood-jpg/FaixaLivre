@@ -2198,7 +2198,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagEdit => 'Editar tags';
 
   @override
-  String get tagArtist => 'Artista';
+  String get tagArtist => 'Artista da faixa';
 
   @override
   String get tagFromFilename => 'Preencher pelo nome do arquivo';
@@ -2239,4 +2239,40 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Copiar uma playlist M3U existente';
+
+  @override
+  String get tabAlbumArtists => 'Artistas do Álbum';
+
+  @override
+  String get sortAlbumArtistAZ => 'Artista do Álbum A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Artista do Álbum Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Artista do Álbum';
+
+  @override
+  String get tagGenre => 'Gênero';
+
+  @override
+  String get tagDate => 'Data de lançamento';
+
+  @override
+  String get tagTrackNumber => 'Número da faixa';
+
+  @override
+  String get tagDiscNumber => 'Número do disco';
+
+  @override
+  String get tagComposer => 'Compositor';
+
+  @override
+  String get tagComment => 'Comentário';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

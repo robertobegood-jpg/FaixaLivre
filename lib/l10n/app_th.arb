@@ -671,5 +671,17 @@
   "exportMusic": "คัดลอกไปยังอุปกรณ์",
   "exportUnavailable": "บางเพลงไม่มีไฟล์ในเครื่อง",
   "exportFailed": "คัดลอกไม่สำเร็จ",
-  "exportPlaylistFile": "คัดลอกเพลย์ลิสต์ M3U ที่มีอยู่"
+  "exportPlaylistFile": "คัดลอกเพลย์ลิสต์ M3U ที่มีอยู่",
+  "tabAlbumArtists": "ศิลปินอัลบั้ม",
+  "sortAlbumArtistAZ": "ศิลปินอัลบั้ม A–Z",
+  "sortAlbumArtistZA": "ศิลปินอัลบั้ม Z–A",
+  "tagAlbumArtist": "ศิลปินอัลบั้ม",
+  "tagGenre": "แนวเพลง",
+  "tagDate": "วันที่เผยแพร่",
+  "tagTrackNumber": "หมายเลขแทร็ก",
+  "tagDiscNumber": "หมายเลขแผ่น",
+  "tagComposer": "ผู้แต่งเพลง",
+  "tagComment": "หมายเหตุ",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

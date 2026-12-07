@@ -65,3 +65,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## TagLib and utfcpp (Windows metadata)
+
+- TagLib 2.3.2 is available under the LGPL-2.1 or MPL-1.1. [Source code](https://github.com/taglib/taglib/tree/v2.3.2).
+- utfcpp 4.0.9 is distributed under the Boost Software License 1.0. [Source code](https://github.com/nemtrif/utfcpp/tree/v4.0.9).
+- License texts are included in the Windows package under the licenses folder.

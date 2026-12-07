@@ -2227,4 +2227,40 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Sao chép danh sách phát M3U có sẵn';
+
+  @override
+  String get tabAlbumArtists => 'Nghệ sĩ album';
+
+  @override
+  String get sortAlbumArtistAZ => 'Nghệ sĩ album A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Nghệ sĩ album Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Nghệ sĩ album';
+
+  @override
+  String get tagGenre => 'Thể loại';
+
+  @override
+  String get tagDate => 'Ngày phát hành';
+
+  @override
+  String get tagTrackNumber => 'Số bài hát';
+
+  @override
+  String get tagDiscNumber => 'Số đĩa';
+
+  @override
+  String get tagComposer => 'Nhạc sĩ';
+
+  @override
+  String get tagComment => 'Bình luận';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

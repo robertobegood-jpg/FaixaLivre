@@ -1604,5 +1604,29 @@
   "exportPlaylistFile": "复制已有的 M3U 歌单",
   "@exportPlaylistFile": {
     "description": "Action to copy the local audio listed by an existing M3U playlist."
-  }
+  },
+  "tabAlbumArtists": "专辑艺术家",
+  "@tabAlbumArtists": { "description": "Local library tab listing the artists credited on albums" },
+  "sortAlbumArtistAZ": "专辑艺术家 A–Z",
+  "@sortAlbumArtistAZ": { "description": "Sort by album artist in ascending order" },
+  "sortAlbumArtistZA": "专辑艺术家 Z–A",
+  "@sortAlbumArtistZA": { "description": "Sort by album artist in descending order" },
+  "tagAlbumArtist": "专辑艺术家",
+  "@tagAlbumArtist": { "description": "Artist credited for the whole album in the file tag editor" },
+  "tagGenre": "流派",
+  "@tagGenre": { "description": "Genre in the file tag editor" },
+  "tagDate": "发行日期",
+  "@tagDate": { "description": "Release date in the file tag editor" },
+  "tagTrackNumber": "音轨编号",
+  "@tagTrackNumber": { "description": "Track number in the file tag editor" },
+  "tagDiscNumber": "碟片编号",
+  "@tagDiscNumber": { "description": "Disc number in the file tag editor" },
+  "tagComposer": "作曲家",
+  "@tagComposer": { "description": "Composer in the file tag editor" },
+  "tagComment": "备注",
+  "@tagComment": { "description": "Comment in the file tag editor" },
+  "tagBpm": "BPM",
+  "@tagBpm": { "description": "Tempo in beats per minute in the file tag editor" },
+  "tagIsrc": "ISRC",
+  "@tagIsrc": { "description": "International Standard Recording Code in the file tag editor" }
 }

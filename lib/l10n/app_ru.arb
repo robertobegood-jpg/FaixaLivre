@@ -659,5 +659,17 @@
   "exportMusic": "Копировать на устройство",
   "exportUnavailable": "Для некоторых треков нет локальных файлов",
   "exportFailed": "Не удалось завершить копирование",
-  "exportPlaylistFile": "Копировать существующий плейлист M3U"
+  "exportPlaylistFile": "Копировать существующий плейлист M3U",
+  "tabAlbumArtists": "Исполнители альбомов",
+  "sortAlbumArtistAZ": "Исполнитель альбома А–Я",
+  "sortAlbumArtistZA": "Исполнитель альбома Я–А",
+  "tagAlbumArtist": "Исполнитель альбома",
+  "tagGenre": "Жанр",
+  "tagDate": "Дата выпуска",
+  "tagTrackNumber": "Номер трека",
+  "tagDiscNumber": "Номер диска",
+  "tagComposer": "Композитор",
+  "tagComment": "Комментарий",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

@@ -55,6 +55,7 @@ bool sameLocalEntries(List<LocalEntry> a, List<LocalEntry> b) {
         x.album != y.album ||
         x.albumArtist != y.albumArtist ||
         x.tagAlbumArtist != y.tagAlbumArtist ||
+        x.readWithTagLib != y.readWithTagLib ||
         x.cover != y.cover ||
         x.year != y.year ||
         x.disc != y.disc ||
@@ -82,6 +83,7 @@ Map<String, Object?> _entryToJson(LocalEntry e) => {
   'album': e.album,
   // Persist the raw tag value so _fillAlbumArtists can recompute fallbacks cleanly.
   'albumArtist': e.tagAlbumArtist,
+  if (e.readWithTagLib) 'readWithTagLib': true,
   'year': e.year,
   'disc': e.disc,
   'number': e.number,
@@ -134,6 +136,7 @@ LocalEntry? _entryFromJson(Object? raw) {
     album: album,
     albumArtist: albumArtist,
     tagAlbumArtist: albumArtist,
+    readWithTagLib: raw['readWithTagLib'] == true,
     year: year,
     disc: disc,
     number: number,

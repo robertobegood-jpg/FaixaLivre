@@ -629,12 +629,16 @@ class AppState extends ChangeNotifier {
     for (final a in found) {
       final tracks = src.tracksOfAlbum(a.id);
       _albumTracks[a.id] = tracks.map(Track.of).toList();
+      final artist = a.artists.firstOrNull;
       out.add(
         Album(
           id: a.id,
           title: a.name,
           artist: a.artists.map((x) => x.name).join(', '),
-          artistImage: a.artists.firstOrNull?.imageUrl ?? '',
+          artistImage: artist?.imageUrl ?? '',
+          artistRoute: artist == null || artist.id.isEmpty
+              ? ''
+              : remoteRoute('artist', src.id, artist.id),
           cover: a.imageUrl,
           year: a.year ?? 0,
           added: DateTime.tryParse(a.added)?.toLocal(),
@@ -2333,7 +2337,12 @@ class AppState extends ChangeNotifier {
     final found = <String, m.Artist>{};
     String k(m.Artist a) => a.id.isNotEmpty ? a.id : a.name.toLowerCase();
     for (final t in lib.tracks) {
-      for (final a in t.ref?.artists ?? const <m.Artist>[]) {
+      final ref = t.ref;
+      final albumArtists = ref?.album.artists ?? const <m.Artist>[];
+      for (final a
+          in source == 'local' && albumArtists.isNotEmpty
+              ? albumArtists
+              : ref?.artists ?? const <m.Artist>[]) {
         count[k(a)] = (count[k(a)] ?? 0) + 1;
         found.putIfAbsent(k(a), () => a);
         if (t.cover.isNotEmpty) cover.putIfAbsent(k(a), () => t.cover);
@@ -2413,8 +2422,10 @@ class AppState extends ChangeNotifier {
     bool shuffleOrder = false,
   }) async {
     final s = sources[source];
-    List<Track> tracks = const [];
-    if (s != null && id.isNotEmpty && s.can(Op.artist)) {
+    List<Track> tracks = s is LocalSource
+        ? s.tracksForAlbumArtist(id).map(Track.of).toList()
+        : const [];
+    if (tracks.isEmpty && s != null && id.isNotEmpty && s.can(Op.artist)) {
       try {
         final page = await getData(DataReq.artist(source, id));
         tracks = [

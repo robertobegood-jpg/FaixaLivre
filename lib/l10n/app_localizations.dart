@@ -3918,6 +3918,78 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'复制已有的 M3U 歌单'**
   String get exportPlaylistFile;
+
+  /// Local library tab listing the artists credited on albums
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑艺术家'**
+  String get tabAlbumArtists;
+
+  /// Sort by album artist in ascending order
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑艺术家 A–Z'**
+  String get sortAlbumArtistAZ;
+
+  /// Sort by album artist in descending order
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑艺术家 Z–A'**
+  String get sortAlbumArtistZA;
+
+  /// Artist credited for the whole album in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑艺术家'**
+  String get tagAlbumArtist;
+
+  /// Genre in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'流派'**
+  String get tagGenre;
+
+  /// Release date in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'发行日期'**
+  String get tagDate;
+
+  /// Track number in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'音轨编号'**
+  String get tagTrackNumber;
+
+  /// Disc number in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'碟片编号'**
+  String get tagDiscNumber;
+
+  /// Composer in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'作曲家'**
+  String get tagComposer;
+
+  /// Comment in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'备注'**
+  String get tagComment;
+
+  /// Tempo in beats per minute in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'BPM'**
+  String get tagBpm;
+
+  /// International Standard Recording Code in the file tag editor
+  ///
+  /// In zh, this message translates to:
+  /// **'ISRC'**
+  String get tagIsrc;
 }
 
 class _AppLocalizationsDelegate

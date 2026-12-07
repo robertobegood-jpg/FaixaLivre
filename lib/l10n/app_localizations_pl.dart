@@ -2247,4 +2247,40 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Kopiuj istniejącą playlistę M3U';
+
+  @override
+  String get tabAlbumArtists => 'Artyści albumów';
+
+  @override
+  String get sortAlbumArtistAZ => 'Artysta albumu A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Artysta albumu Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Artysta albumu';
+
+  @override
+  String get tagGenre => 'Gatunek';
+
+  @override
+  String get tagDate => 'Data wydania';
+
+  @override
+  String get tagTrackNumber => 'Numer utworu';
+
+  @override
+  String get tagDiscNumber => 'Numer płyty';
+
+  @override
+  String get tagComposer => 'Kompozytor';
+
+  @override
+  String get tagComment => 'Komentarz';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

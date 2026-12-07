@@ -671,5 +671,17 @@
   "exportMusic": "Salin ke perangkat",
   "exportUnavailable": "Beberapa lagu tidak memiliki berkas lokal",
   "exportFailed": "Penyalinan tidak dapat diselesaikan",
-  "exportPlaylistFile": "Salin daftar putar M3U yang ada"
+  "exportPlaylistFile": "Salin daftar putar M3U yang ada",
+  "tabAlbumArtists": "Artis album",
+  "sortAlbumArtistAZ": "Artis album A–Z",
+  "sortAlbumArtistZA": "Artis album Z–A",
+  "tagAlbumArtist": "Artis album",
+  "tagGenre": "Genre",
+  "tagDate": "Tanggal rilis",
+  "tagTrackNumber": "Nomor trek",
+  "tagDiscNumber": "Nomor cakram",
+  "tagComposer": "Komposer",
+  "tagComment": "Komentar",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

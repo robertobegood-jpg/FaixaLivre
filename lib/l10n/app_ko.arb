@@ -659,5 +659,17 @@
   "exportMusic": "기기로 복사",
   "exportUnavailable": "일부 곡의 로컬 파일을 찾을 수 없음",
   "exportFailed": "복사를 완료하지 못했습니다",
-  "exportPlaylistFile": "기존 M3U 재생목록 복사"
+  "exportPlaylistFile": "기존 M3U 재생목록 복사",
+  "tabAlbumArtists": "앨범 아티스트",
+  "sortAlbumArtistAZ": "앨범 아티스트 A–Z",
+  "sortAlbumArtistZA": "앨범 아티스트 Z–A",
+  "tagAlbumArtist": "앨범 아티스트",
+  "tagGenre": "장르",
+  "tagDate": "발매일",
+  "tagTrackNumber": "트랙 번호",
+  "tagDiscNumber": "디스크 번호",
+  "tagComposer": "작곡가",
+  "tagComment": "설명",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

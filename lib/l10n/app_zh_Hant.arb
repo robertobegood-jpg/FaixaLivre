@@ -659,5 +659,17 @@
   "exportMusic": "複製到裝置",
   "exportUnavailable": "部分曲目沒有可用的本機檔案",
   "exportFailed": "無法完成複製",
-  "exportPlaylistFile": "複製現有的 M3U 播放清單"
+  "exportPlaylistFile": "複製現有的 M3U 播放清單",
+  "tabAlbumArtists": "專輯演出者",
+  "sortAlbumArtistAZ": "專輯演出者 A–Z",
+  "sortAlbumArtistZA": "專輯演出者 Z–A",
+  "tagAlbumArtist": "專輯演出者",
+  "tagGenre": "曲風",
+  "tagDate": "發行日期",
+  "tagTrackNumber": "曲目編號",
+  "tagDiscNumber": "光碟編號",
+  "tagComposer": "作曲者",
+  "tagComment": "備註",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

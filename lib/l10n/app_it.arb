@@ -671,5 +671,17 @@
   "exportMusic": "Copia su dispositivo",
   "exportUnavailable": "Alcuni brani non hanno un file locale",
   "exportFailed": "Impossibile completare la copia",
-  "exportPlaylistFile": "Copia una playlist M3U esistente"
+  "exportPlaylistFile": "Copia una playlist M3U esistente",
+  "tabAlbumArtists": "Artisti dell’album",
+  "sortAlbumArtistAZ": "Artista dell’album A–Z",
+  "sortAlbumArtistZA": "Artista dell’album Z–A",
+  "tagAlbumArtist": "Artista dell’album",
+  "tagGenre": "Genere",
+  "tagDate": "Data di uscita",
+  "tagTrackNumber": "Numero della traccia",
+  "tagDiscNumber": "Numero del disco",
+  "tagComposer": "Compositore",
+  "tagComment": "Commento",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

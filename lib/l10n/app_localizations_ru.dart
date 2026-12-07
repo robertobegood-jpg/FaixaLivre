@@ -2235,4 +2235,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Копировать существующий плейлист M3U';
+
+  @override
+  String get tabAlbumArtists => 'Исполнители альбомов';
+
+  @override
+  String get sortAlbumArtistAZ => 'Исполнитель альбома А–Я';
+
+  @override
+  String get sortAlbumArtistZA => 'Исполнитель альбома Я–А';
+
+  @override
+  String get tagAlbumArtist => 'Исполнитель альбома';
+
+  @override
+  String get tagGenre => 'Жанр';
+
+  @override
+  String get tagDate => 'Дата выпуска';
+
+  @override
+  String get tagTrackNumber => 'Номер трека';
+
+  @override
+  String get tagDiscNumber => 'Номер диска';
+
+  @override
+  String get tagComposer => 'Композитор';
+
+  @override
+  String get tagComment => 'Комментарий';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

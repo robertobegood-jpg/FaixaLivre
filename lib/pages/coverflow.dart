@@ -91,11 +91,11 @@ class _StageMetrics {
 /// Four tabs, matching the library routes and part names of SourceLibrary one-to-one.
 const _tabs = ['songs', 'albums', 'playlists', 'artists'];
 const _parts = ['tracks', 'albums', 'playlists', 'artists'];
-List<String> _labels(AppLocalizations l) => [
+List<String> _labels(AppLocalizations l, {required bool local}) => [
   l.tabSongs,
   l.tabAlbums,
   l.tabPlaylists,
-  l.tabArtists,
+  local ? l.tabAlbumArtists : l.tabArtists,
 ];
 List<String> _empty(AppLocalizations l) => [
   l.libraryNoSongs,
@@ -181,6 +181,7 @@ class _CoverflowPageState extends State<CoverflowPage>
   Object? _itemsSrc = const Object();
   int _itemsTab = -1;
   Locale? _itemsLocale;
+  int? _itemsAlbumSort;
   final Map<String, String> _artistAvatars = {}; // '$source/$id' -> avatar url
   final Set<String> _artistAvatarLoading = {};
 
@@ -225,12 +226,14 @@ class _CoverflowPageState extends State<CoverflowPage>
         : [lib.tracks, lib.albums, lib.playlists, lib.artists][_tab];
     if (_itemsTab == _tab &&
         identical(src, _itemsSrc) &&
-        _itemsLocale == locale) {
+        _itemsLocale == locale &&
+        (_tab != 1 || _itemsAlbumSort == app.shelfSort)) {
       return _items;
     }
     _itemsTab = _tab;
     _itemsSrc = src;
     _itemsLocale = locale;
+    _itemsAlbumSort = app.shelfSort;
     if (lib == null) return _items = const [];
     final source = app.sourceId;
     return _items = switch (_tab) {
@@ -238,7 +241,7 @@ class _CoverflowPageState extends State<CoverflowPage>
         for (final (i, t) in lib.tracks.indexed)
           _Item(
             title: t.title,
-            sub: t.artist,
+            sub: t.libraryArtist,
             cover: t.cover,
             trackKey: t.key,
             play: () => app.playList(lib.tracks, start: i, from: 'library'),
@@ -246,7 +249,7 @@ class _CoverflowPageState extends State<CoverflowPage>
           ),
       ],
       1 => [
-        for (final a in lib.albums)
+        for (final a in sortedLibraryAlbums(lib.albums, app.shelfSort))
           _Item(
             title: a.title,
             sub: a.artist,
@@ -311,9 +314,16 @@ class _CoverflowPageState extends State<CoverflowPage>
     final t = app.track;
     var i = items.indexWhere((it) => it.playingIn(app));
     if (i < 0 && _tab == 1) {
-      i = items.indexWhere(
-        (it) => it.title == t.album && it.sub.startsWith(t.artist),
-      );
+      final ref = t.ref;
+      if (ref != null && ref.album.id.isNotEmpty) {
+        final route = AppState.albumRoute('@${ref.source}/${ref.album.id}');
+        i = items.indexWhere((it) => it.route == route);
+      }
+      if (i < 0) {
+        i = items.indexWhere(
+          (it) => it.title == t.album && it.sub.startsWith(t.libraryArtist),
+        );
+      }
     }
     return math.max(0, i);
   }
@@ -589,7 +599,10 @@ class _CoverflowPageState extends State<CoverflowPage>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        for (final (i, label) in _labels(l).indexed) ...[
+                        for (final (i, label) in _labels(
+                          l,
+                          local: app.sourceId == 'local',
+                        ).indexed) ...[
                           if (i > 0) const SizedBox(width: 8),
                           CoverPill(
                             label: label,

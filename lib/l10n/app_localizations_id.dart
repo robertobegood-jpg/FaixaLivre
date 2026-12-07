@@ -2228,4 +2228,40 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Salin daftar putar M3U yang ada';
+
+  @override
+  String get tabAlbumArtists => 'Artis album';
+
+  @override
+  String get sortAlbumArtistAZ => 'Artis album A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Artis album Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Artis album';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagDate => 'Tanggal rilis';
+
+  @override
+  String get tagTrackNumber => 'Nomor trek';
+
+  @override
+  String get tagDiscNumber => 'Nomor cakram';
+
+  @override
+  String get tagComposer => 'Komposer';
+
+  @override
+  String get tagComment => 'Komentar';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

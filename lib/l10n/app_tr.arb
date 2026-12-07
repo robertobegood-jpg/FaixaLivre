@@ -671,5 +671,17 @@
   "exportMusic": "Cihaza kopyala",
   "exportUnavailable": "Bazı parçaların yerel dosyası yok",
   "exportFailed": "Kopyalama tamamlanamadı",
-  "exportPlaylistFile": "Mevcut M3U çalma listesini kopyala"
+  "exportPlaylistFile": "Mevcut M3U çalma listesini kopyala",
+  "tabAlbumArtists": "Albüm sanatçıları",
+  "sortAlbumArtistAZ": "Albüm sanatçısı A–Z",
+  "sortAlbumArtistZA": "Albüm sanatçısı Z–A",
+  "tagAlbumArtist": "Albüm sanatçısı",
+  "tagGenre": "Tür",
+  "tagDate": "Yayın tarihi",
+  "tagTrackNumber": "Parça numarası",
+  "tagDiscNumber": "Disk numarası",
+  "tagComposer": "Besteci",
+  "tagComment": "Yorum",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

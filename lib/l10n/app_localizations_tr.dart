@@ -2229,4 +2229,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Mevcut M3U çalma listesini kopyala';
+
+  @override
+  String get tabAlbumArtists => 'Albüm sanatçıları';
+
+  @override
+  String get sortAlbumArtistAZ => 'Albüm sanatçısı A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Albüm sanatçısı Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Albüm sanatçısı';
+
+  @override
+  String get tagGenre => 'Tür';
+
+  @override
+  String get tagDate => 'Yayın tarihi';
+
+  @override
+  String get tagTrackNumber => 'Parça numarası';
+
+  @override
+  String get tagDiscNumber => 'Disk numarası';
+
+  @override
+  String get tagComposer => 'Besteci';
+
+  @override
+  String get tagComment => 'Yorum';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

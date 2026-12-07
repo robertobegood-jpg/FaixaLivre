@@ -2176,6 +2176,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => '复制已有的 M3U 歌单';
+
+  @override
+  String get tabAlbumArtists => '专辑艺术家';
+
+  @override
+  String get sortAlbumArtistAZ => '专辑艺术家 A–Z';
+
+  @override
+  String get sortAlbumArtistZA => '专辑艺术家 Z–A';
+
+  @override
+  String get tagAlbumArtist => '专辑艺术家';
+
+  @override
+  String get tagGenre => '流派';
+
+  @override
+  String get tagDate => '发行日期';
+
+  @override
+  String get tagTrackNumber => '音轨编号';
+
+  @override
+  String get tagDiscNumber => '碟片编号';
+
+  @override
+  String get tagComposer => '作曲家';
+
+  @override
+  String get tagComment => '备注';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4349,4 +4385,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get exportPlaylistFile => '複製現有的 M3U 播放清單';
+
+  @override
+  String get tabAlbumArtists => '專輯演出者';
+
+  @override
+  String get sortAlbumArtistAZ => '專輯演出者 A–Z';
+
+  @override
+  String get sortAlbumArtistZA => '專輯演出者 Z–A';
+
+  @override
+  String get tagAlbumArtist => '專輯演出者';
+
+  @override
+  String get tagGenre => '曲風';
+
+  @override
+  String get tagDate => '發行日期';
+
+  @override
+  String get tagTrackNumber => '曲目編號';
+
+  @override
+  String get tagDiscNumber => '光碟編號';
+
+  @override
+  String get tagComposer => '作曲者';
+
+  @override
+  String get tagComment => '備註';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

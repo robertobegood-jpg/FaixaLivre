@@ -2,11 +2,19 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import 'metadata.dart';
 
-typedef ExportTrack = ({String path, String artist, String album});
+typedef ExportTrack = ({
+  String path,
+  String artist,
+  String album,
+  String albumArtist,
+  int disc,
+  bool multiDisc,
+});
 
 typedef ExportResult = ({String directory, int copied, List<String> failed});
 
@@ -44,20 +52,23 @@ Future<ExportResult> exportLocalMusic(
   required String fallback,
   required String unknownArtist,
   required String unknownAlbum,
-}) => Isolate.run(() {
-  final root = Directory(destination)
-      .createTempSync('${_component(name, fallback)} - ');
-  final relative = <String>[];
+}) => Isolate.run(() async {
+  final destinationPath = p.normalize(destination);
+  final root = p.basename(destinationPath).toLowerCase() == 'music'
+      ? Directory(destinationPath)
+      : _exportFolder(destinationPath, 'Music');
+  final resolved = <String, ({String artist, String album, int disc})>{};
+  final multiDiscAlbums = <(String, String)>{};
   final copied = <String, String>{};
-  final failed = <String>[];
+  final failed = <String>{};
   for (final track in tracks) {
+    if (resolved.containsKey(track.path) || failed.contains(track.path)) {
+      continue;
+    }
     try {
-      if (copied[track.path] case final target?) {
-        relative.add(target);
-        continue;
-      }
       final source = File(track.path);
-      if (FileSystemEntity.typeSync(track.path) != FileSystemEntityType.file) {
+      if (FileSystemEntity.typeSync(track.path, followLinks: false) !=
+          FileSystemEntityType.file) {
         throw const FileSystemException('Missing audio file');
       }
       final ext = p.extension(track.path).toLowerCase();
@@ -80,42 +91,78 @@ Future<ExportResult> exportLocalMusic(
       }.contains(ext)) {
         throw const FileSystemException('Unsupported audio format');
       }
-      var artistName = track.artist;
-      var albumName = track.album;
-      if (artistName.isEmpty || albumName.isEmpty) {
+      var artistName = cleanTag(track.artist);
+      var albumArtist = cleanTag(track.albumArtist);
+      var albumName = cleanTag(track.album);
+      var disc = track.disc;
+      var multiDisc = track.multiDisc;
+      if (albumArtist == null || albumName == null || disc <= 0 || !multiDisc) {
         try {
           final metadata = readLocalMetadata(source, getImage: false);
-          if (artistName.isEmpty) artistName = metadata.artist ?? '';
-          if (albumName.isEmpty) albumName = metadata.album ?? '';
+          artistName ??= cleanTag(metadata.artist);
+          albumArtist ??= cleanTag(metadata.albumArtist);
+          albumName ??= cleanTag(metadata.album);
+          if (disc <= 0) disc = metadata.discNumber ?? 0;
+          multiDisc = multiDisc || (metadata.totalDisc ?? 0) > 1;
         } catch (_) {
-          // Valid files with unreadable metadata can still be exported.
+          // Files with unreadable tags can still be exported.
         }
       }
-      if (artistName.isEmpty) {
-        artistName = tagsFromFilename(p.basenameWithoutExtension(track.path))
-            .$1;
-      }
-      final artist = _component(artistName, unknownArtist);
-      final album = _component(albumName, unknownAlbum);
-      final dir = Directory(p.join(root.path, artist, album))
-        ..createSync(recursive: true);
-      final stem = _component(p.basenameWithoutExtension(track.path), fallback);
-      File? target;
-      for (var index = 1; target == null; index++) {
-        final suffix = index == 1 ? '' : ' ($index)';
-        final candidate = File(p.join(dir.path, '$stem$suffix$ext'));
+      final artist = _component(
+        albumArtist ??
+            artistName ??
+            tagsFromFilename(p.basenameWithoutExtension(track.path)).$1,
+        unknownArtist,
+      );
+      final album = _component(albumName ?? '', unknownAlbum);
+      if (multiDisc || disc > 1) multiDiscAlbums.add((artist, album));
+      resolved[track.path] = (artist: artist, album: album, disc: disc);
+    } catch (_) {
+      failed.add(track.path);
+    }
+  }
+
+  final relative = <String>[];
+  for (final track in tracks) {
+    if (copied[track.path] case final entry?) {
+      relative.add(entry);
+      continue;
+    }
+    if (failed.contains(track.path)) continue;
+    final info = resolved[track.path]!;
+    try {
+      final artist = _exportFolder(root.path, info.artist);
+      final discFolder =
+          info.disc > 0 && multiDiscAlbums.contains((info.artist, info.album))
+          ? '${info.album} (Disc ${info.disc})'
+          : info.album;
+      final album = _exportFolder(artist.path, discFolder);
+      final source = File(track.path);
+      final target = File(p.join(album.path, p.basename(source.path)));
+      if (!p.equals(source.absolute.path, target.absolute.path)) {
         try {
-          candidate.createSync(exclusive: true);
-          target = candidate;
+          target.createSync(exclusive: true);
+          try {
+            await source.copy(target.path);
+          } catch (_) {
+            target.deleteSync();
+            rethrow;
+          }
         } on PathExistsException {
-          continue;
+          final existing = FileSystemEntity.typeSync(
+            target.path,
+            followLinks: false,
+          );
+          if (existing != FileSystemEntityType.file ||
+              source.lengthSync() != target.lengthSync() ||
+              await sha256.bind(source.openRead()).first !=
+                  await sha256.bind(target.openRead()).first) {
+            throw FileSystemException(
+              'A different file has the same name',
+              target.path,
+            );
+          }
         }
-      }
-      try {
-        source.copySync(target.path);
-      } catch (_) {
-        target.deleteSync();
-        rethrow;
       }
       final entry = p.split(p.relative(target.path, from: root.path)).join('/');
       copied[track.path] = entry;
@@ -124,13 +171,48 @@ Future<ExportResult> exportLocalMusic(
       failed.add(track.path);
     }
   }
+
   if (relative.isNotEmpty) {
-    final list = File(p.join(root.path, '${_component(name, fallback)}.m3u8'))
-      ..createSync(exclusive: true);
-    list.writeAsStringSync('#EXTM3U\n${relative.join('\n')}\n', flush: true);
+    final content = '#EXTM3U\n${relative.join('\n')}\n';
+    final stem = _component(name, fallback);
+    for (var index = 1; ; index++) {
+      final suffix = index == 1 ? '' : ' ($index)';
+      final list = File(p.join(root.path, '$stem$suffix.m3u8'));
+      try {
+        list.createSync(exclusive: true);
+        list.writeAsStringSync(content, flush: true);
+        break;
+      } on PathExistsException {
+        if (FileSystemEntity.typeSync(list.path, followLinks: false) ==
+                FileSystemEntityType.file &&
+            list.lengthSync() == utf8.encode(content).length &&
+            _matchesPlaylist(list, content)) {
+          break;
+        }
+      }
+    }
   }
-  return (directory: root.path, copied: copied.length, failed: failed);
+  return (directory: root.path, copied: copied.length, failed: failed.toList());
 });
+
+bool _matchesPlaylist(File file, String content) {
+  try {
+    return file.readAsStringSync() == content;
+  } on FormatException {
+    return false;
+  }
+}
+
+Directory _exportFolder(String parent, String name) {
+  final folder = Directory(p.join(parent, name));
+  final type = FileSystemEntity.typeSync(folder.path, followLinks: false);
+  if (type == FileSystemEntityType.notFound) {
+    folder.createSync();
+  } else if (type != FileSystemEntityType.directory) {
+    throw FileSystemException('Destination is not a directory', folder.path);
+  }
+  return folder;
+}
 
 String _component(String input, String fallback) {
   String safe(String text) {
@@ -139,15 +221,13 @@ String _component(String input, String fallback) {
         .trim()
         .replaceAll(RegExp(r'[. ]+$'), '');
     if (cleaned.isEmpty || cleaned == '.' || cleaned == '..') return '';
-    final capped = String.fromCharCodes(cleaned.runes.take(40))
-        .replaceAll(RegExp(r'[. ]+$'), '');
     if (RegExp(
       r'^(?:CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])(?:\.|$)',
       caseSensitive: false,
-    ).hasMatch(capped)) {
-      return '_$capped';
+    ).hasMatch(cleaned)) {
+      return '_$cleaned';
     }
-    return capped;
+    return cleaned;
   }
 
   final cleaned = safe(input);

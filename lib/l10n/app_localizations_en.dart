@@ -2229,4 +2229,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Copy an existing M3U playlist';
+
+  @override
+  String get tabAlbumArtists => 'Album artists';
+
+  @override
+  String get sortAlbumArtistAZ => 'Album artist A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Album artist Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Album artist';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagDate => 'Release date';
+
+  @override
+  String get tagTrackNumber => 'Track number';
+
+  @override
+  String get tagDiscNumber => 'Disc number';
+
+  @override
+  String get tagComposer => 'Composer';
+
+  @override
+  String get tagComment => 'Comment';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

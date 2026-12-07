@@ -659,5 +659,17 @@
   "exportMusic": "デバイスにコピー",
   "exportUnavailable": "一部の曲にローカルファイルがありません",
   "exportFailed": "コピーを完了できませんでした",
-  "exportPlaylistFile": "既存のM3Uプレイリストをコピー"
+  "exportPlaylistFile": "既存のM3Uプレイリストをコピー",
+  "tabAlbumArtists": "アルバムアーティスト",
+  "sortAlbumArtistAZ": "アルバムアーティスト A–Z",
+  "sortAlbumArtistZA": "アルバムアーティスト Z–A",
+  "tagAlbumArtist": "アルバムアーティスト",
+  "tagGenre": "ジャンル",
+  "tagDate": "発売日",
+  "tagTrackNumber": "トラック番号",
+  "tagDiscNumber": "ディスク番号",
+  "tagComposer": "作曲者",
+  "tagComment": "コメント",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

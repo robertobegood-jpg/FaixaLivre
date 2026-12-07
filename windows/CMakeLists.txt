@@ -53,6 +53,8 @@ endfunction()
 set(FLUTTER_MANAGED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/flutter")
 add_subdirectory(${FLUTTER_MANAGED_DIR})
 
+include("taglib.cmake")
+
 # Application build; see runner/CMakeLists.txt.
 add_subdirectory("runner")
 
@@ -109,8 +111,17 @@ endif()
 set(INSTALL_BUNDLE_DATA_DIR "${CMAKE_INSTALL_PREFIX}/data")
 set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}")
 
+add_dependencies(${BINARY_NAME} tag_c)
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
+install(FILES "$<TARGET_FILE:tag>" "$<TARGET_FILE:tag_c>"
+  DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
+install(FILES
+  "${FAIXALIVRE_TAGLIB_SOURCE_DIR}/COPYING.LGPL"
+  "${FAIXALIVRE_TAGLIB_SOURCE_DIR}/COPYING.MPL"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/licenses/taglib" COMPONENT Runtime)
+install(FILES "${FAIXALIVRE_UTFCPP_SOURCE_DIR}/LICENSE"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/licenses/utfcpp" COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)

@@ -671,5 +671,17 @@
   "exportMusic": "Naar apparaat kopiëren",
   "exportUnavailable": "Sommige nummers hebben geen lokaal bestand",
   "exportFailed": "Kopiëren kon niet worden voltooid",
-  "exportPlaylistFile": "Bestaande M3U-afspeellijst kopiëren"
+  "exportPlaylistFile": "Bestaande M3U-afspeellijst kopiëren",
+  "tabAlbumArtists": "Albumartiesten",
+  "sortAlbumArtistAZ": "Albumartiest A–Z",
+  "sortAlbumArtistZA": "Albumartiest Z–A",
+  "tagAlbumArtist": "Albumartiest",
+  "tagGenre": "Genre",
+  "tagDate": "Releasedatum",
+  "tagTrackNumber": "Tracknummer",
+  "tagDiscNumber": "Schijfnummer",
+  "tagComposer": "Componist",
+  "tagComment": "Opmerking",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

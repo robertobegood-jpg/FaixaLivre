@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../data.dart';
 import '../l10n/l10n.dart';
 import '../music/local/music_export.dart';
+import '../music/local/local_source.dart';
 import '../state.dart';
 import '../theme.dart' show tx;
 import '../ui.dart';
@@ -18,18 +19,24 @@ void exportExistingPlaylistFile(BuildContext context) async {
   try {
     final paths = await readExportPlaylist(playlist.path);
     if (!context.mounted) return;
+    final entries = context.appRead.local?.entries ?? <LocalEntry>[];
+    final multiDisc = _multiDiscAlbums(entries);
     final byPath = {
-      for (final entry in context.appRead.local?.entries ?? [])
-        p.normalize(entry.path): entry,
+      for (final entry in entries) p.normalize(entry.path): entry,
     };
-    await _export(context, p.basenameWithoutExtension(playlist.name), [
-      for (final path in paths)
-        (
-          path: path,
-          artist: byPath[path]?.artists.join(', ') ?? '',
-          album: byPath[path]?.album ?? '',
-        ),
-    ]);
+    final items = paths.map((path) {
+      final entry = byPath[path];
+      return (
+        path: path,
+        artist: entry?.artists.join(', ') ?? '',
+        album: entry?.album ?? '',
+        albumArtist: entry?.albumArtist ?? '',
+        disc: entry?.disc ?? 0,
+        multiDisc:
+            entry != null && multiDisc.contains(LocalSource.albumId(entry)),
+      );
+    }).toList();
+    await _export(context, p.basenameWithoutExtension(playlist.name), items);
   } catch (_) {
     showToast(l.exportFailed);
   }
@@ -43,7 +50,8 @@ Future<void> exportTracks(
   List<Track> tracks,
 ) async {
   if (!context.mounted) return;
-  final entries = context.appRead.local?.entries ?? [];
+  final entries = context.appRead.local?.entries ?? <LocalEntry>[];
+  final multiDisc = _multiDiscAlbums(entries);
   final byPath = {for (final entry in entries) entry.path: entry};
   String normalize(String s) =>
       s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
@@ -55,6 +63,9 @@ Future<void> exportTracks(
       path: entry.path,
       artist: artist,
       album: entry.album,
+      albumArtist: entry.albumArtist,
+      disc: entry.disc,
+      multiDisc: multiDisc.contains(LocalSource.albumId(entry)),
     ));
   }
   final items = <ExportTrack>[];
@@ -66,6 +77,9 @@ Future<void> exportTracks(
         path: entry.path,
         artist: entry.artists.join(', '),
         album: entry.album,
+        albumArtist: entry.albumArtist,
+        disc: entry.disc,
+        multiDisc: multiDisc.contains(LocalSource.albumId(entry)),
       ));
       continue;
     }
@@ -79,6 +93,11 @@ Future<void> exportTracks(
   }
   await _export(context, name, items, missing: tracks.length - items.length);
 }
+
+Set<String> _multiDiscAlbums(Iterable<LocalEntry> entries) => {
+  for (final entry in entries)
+    if (entry.album.isNotEmpty && entry.disc > 1) LocalSource.albumId(entry),
+};
 
 bool _exportRunning = false;
 
@@ -109,19 +128,20 @@ Future<void> _export(
         name,
         tracks,
         fallback: l.tabSongs,
-        unknownArtist: l.tabArtists,
+        unknownArtist: l.tabAlbumArtists,
         unknownAlbum: l.tabAlbums,
       );
       close();
       if (!context.mounted) return;
-      final failed = missing + result.failed.length;
       showTextDialog(
         context,
         l.exportMusic,
         [
           result.directory,
           l.countSongs(result.copied),
-          if (failed > 0) '${l.exportUnavailable} (${l.countSongs(failed)})',
+          if (missing > 0) '${l.exportUnavailable} (${l.countSongs(missing)})',
+          if (result.failed.isNotEmpty)
+            '${l.exportFailed} (${l.countSongs(result.failed.length)})',
         ].join('\n\n'),
       );
     } catch (_) {

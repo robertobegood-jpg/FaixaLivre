@@ -671,5 +671,17 @@
   "exportMusic": "Sao chép sang thiết bị",
   "exportUnavailable": "Một số bài hát không có tệp cục bộ",
   "exportFailed": "Không thể hoàn tất sao chép",
-  "exportPlaylistFile": "Sao chép danh sách phát M3U có sẵn"
+  "exportPlaylistFile": "Sao chép danh sách phát M3U có sẵn",
+  "tabAlbumArtists": "Nghệ sĩ album",
+  "sortAlbumArtistAZ": "Nghệ sĩ album A–Z",
+  "sortAlbumArtistZA": "Nghệ sĩ album Z–A",
+  "tagAlbumArtist": "Nghệ sĩ album",
+  "tagGenre": "Thể loại",
+  "tagDate": "Ngày phát hành",
+  "tagTrackNumber": "Số bài hát",
+  "tagDiscNumber": "Số đĩa",
+  "tagComposer": "Nhạc sĩ",
+  "tagComment": "Bình luận",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

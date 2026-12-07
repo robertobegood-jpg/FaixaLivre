@@ -78,6 +78,13 @@ class Track {
     added: added,
   );
 
+  String get libraryArtist {
+    final albumArtist = ref?.album.artists.map((a) => a.name).join(', ') ?? '';
+    return ref?.source == 'local' && albumArtist.isNotEmpty
+        ? albumArtist
+        : artist;
+  }
+
   String get dur => fmtTime(seconds.toDouble());
   String get key => ref?.key ?? '$title|$artist|$mv';
 }
@@ -118,7 +125,7 @@ List<Track> sortedLibraryTracks(
     case LibrarySongSort.title:
       sortByPinyin(list, (t) => t.title, descending: descending);
     case LibrarySongSort.artist:
-      sortByPinyin(list, (t) => t.artist, descending: descending);
+      sortByPinyin(list, (t) => t.libraryArtist, descending: descending);
     case LibrarySongSort.album:
       sortByPinyin(list, (t) => t.album, descending: descending);
     case LibrarySongSort.added:
@@ -196,6 +203,36 @@ class Album {
     released: d,
     copyright: copyright,
   );
+}
+
+/// Shelf and Coverflow share the same album order.
+List<Album> sortedLibraryAlbums(List<Album> input, int sort) {
+  final list = List.of(input);
+  if (sort == 0) {
+    sortByPinyin(list, (a) => a.title);
+  } else if (sort == 2) {
+    sortByPinyin(
+      list,
+      (a) => a.artist,
+      tieBreaker: (a, b) => compareByPinyin(a.title, b.title),
+    );
+    return [
+      ...list.where((a) => a.artist.trim().isNotEmpty),
+      ...list.where((a) => a.artist.trim().isEmpty),
+    ];
+  } else {
+    DateTime? release(Album a) =>
+        a.released ?? (a.year > 0 ? DateTime(a.year) : null);
+    final at = {for (final (i, a) in list.indexed) a: i};
+    list.sort((a, b) {
+      final x = release(a), y = release(b);
+      if (x != null && y != null && x != y) return y.compareTo(x);
+      if (x != null && y == null) return -1;
+      if (x == null && y != null) return 1;
+      return at[a]!.compareTo(at[b]!);
+    });
+  }
+  return list;
 }
 
 // ───────────── Library · Songs ─────────────

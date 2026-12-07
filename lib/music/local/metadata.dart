@@ -3,6 +3,19 @@ import 'dart:io';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart' as tags;
 import 'package:path/path.dart' as p;
 
+import 'native_tags.dart';
+
+bool usesNativeLibraryTags(String path) =>
+    const {
+      '.mp4',
+      '.m4a',
+      '.alac',
+      '.wav',
+      '.aif',
+      '.aiff',
+    }.contains(p.extension(path).toLowerCase()) &&
+    NativeTags.instance != null;
+
 tags.AudioMetadata readLocalMetadata(File file, {required bool getImage}) {
   // The generic MP3 mapping treats TPE2 as the track artist. The public
   // format-specific metadata keeps TPE1 and TPE2 separate.
@@ -24,7 +37,43 @@ tags.AudioMetadata readLocalMetadata(File file, {required bool getImage}) {
       ..pictures = mp3.pictures
       ..performers.addAll(mp3.customMetadata['GUEST ARTIST']?.split('/') ?? []);
   }
-  return tags.readMetadata(file, getImage: getImage);
+  final result = tags.readMetadata(file, getImage: getImage);
+  if (usesNativeLibraryTags(file.path)) {
+    try {
+      final native = NativeTags.instance?.read(file.path, const [
+        'TITLE',
+        'ARTIST',
+        'ALBUM',
+        'ALBUMARTIST',
+        'DATE',
+        'TRACKNUMBER',
+        'DISCNUMBER',
+        'LYRICS',
+      ]);
+      String? value(String key) => cleanTag(native?[key]?.firstOrNull);
+      int? number(String key) =>
+          int.tryParse(value(key)?.split('/').first ?? '');
+      final year = number('DATE');
+      final disc = value('DISCNUMBER')?.split('/') ?? const <String>[];
+      result
+        ..title = value('TITLE') ?? result.title
+        ..artist = value('ARTIST') ?? result.artist
+        ..album = value('ALBUM') ?? result.album
+        ..albumArtist = value('ALBUMARTIST') ?? result.albumArtist
+        ..year =
+            DateTime.tryParse(value('DATE') ?? '') ??
+            (year != null && year > 0 ? DateTime(year) : result.year)
+        ..trackNumber = number('TRACKNUMBER') ?? result.trackNumber
+        ..discNumber = number('DISCNUMBER') ?? result.discNumber
+        ..totalDisc =
+            (disc.length == 2 ? int.tryParse(disc.last) : null) ??
+            result.totalDisc
+        ..lyrics = value('LYRICS') ?? result.lyrics;
+    } on FormatException {
+      // A file the old reader recognises may use an extension TagLib cannot open.
+    }
+  }
+  return result;
 }
 
 /// Guesses from the file name when there are no tags: "01. Artist - Title" → (artist, title).

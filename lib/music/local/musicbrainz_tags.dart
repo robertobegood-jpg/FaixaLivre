@@ -7,6 +7,13 @@ import '../../version.dart';
 import '../lrc.dart';
 import 'tag_editor.dart';
 
+typedef OnlineTagMatch = ({
+  String title,
+  String artist,
+  String? album,
+  String? albumArtist,
+});
+
 /// Looks up text metadata without reading or uploading the audio or its path.
 class OnlineTrackLookup {
   static final _clock = Stopwatch()..start();
@@ -19,7 +26,7 @@ class OnlineTrackLookup {
   final _results = <Uri, Object?>{};
   bool _closed = false;
 
-  Future<TagChanges?> lookup(TrackTags query, {int durationMs = 0}) async {
+  Future<OnlineTagMatch?> lookup(TrackTags query, {int durationMs = 0}) async {
     final title = query.title.trim();
     final artist = query.artist.trim();
     if (title.isEmpty || artist.isEmpty || _closed) return null;
@@ -115,9 +122,18 @@ String _escape(String text) =>
 String _matchKey(String text) =>
     text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+String _creditName(Object? credits) {
+  if (credits is! List) return '';
+  return [
+    for (final credit in credits.whereType<Map>())
+      if (credit['name'] case final String name)
+        '$name${credit['joinphrase'] is String ? credit['joinphrase'] : ''}',
+  ].join().trim();
+}
+
 /// Requires a matching credited artist and title. An album is suggested only
 /// when there is one plausible release title across the matching recordings.
-TagChanges? matchOnlineTags(
+OnlineTagMatch? matchOnlineTags(
   TrackTags query,
   List<dynamic> recordings, {
   int durationMs = 0,
@@ -129,6 +145,7 @@ TagChanges? matchOnlineTags(
 
   final candidates =
       <({String title, String artist, Map<String, String> albums})>[];
+  final albumArtists = <String, Map<String, String>>{};
   for (final row in recordings.whereType<Map>()) {
     final title = row['title'];
     final credits = row['artist-credit'];
@@ -144,11 +161,7 @@ TagChanges? matchOnlineTags(
         (durationMs - length).abs() > math.max(5000, durationMs * 0.05)) {
       continue;
     }
-    final artist = [
-      for (final credit in credits.whereType<Map>())
-        if (credit['name'] case final String name)
-          '$name${credit['joinphrase'] is String ? credit['joinphrase'] : ''}',
-    ].join().trim();
+    final artist = _creditName(credits);
     if (_matchKey(artist) != wantedArtist) continue;
 
     final albumTitles = <String, String>{};
@@ -161,6 +174,13 @@ TagChanges? matchOnlineTags(
         if (title is! String || title.trim().isEmpty) continue;
         final key = _matchKey(title);
         albumTitles.putIfAbsent(key, () => title);
+        final credit = _creditName(release['artist-credit']);
+        if (credit.isNotEmpty) {
+          (albumArtists[key] ??= {}).putIfAbsent(
+            _matchKey(credit),
+            () => credit,
+          );
+        }
         final group = release['release-group'];
         if (group is Map &&
             group['primary-type'] == 'Album' &&
@@ -189,10 +209,13 @@ TagChanges? matchOnlineTags(
     (candidate) => candidate.albums.isNotEmpty,
     orElse: () => candidates.first,
   );
+  final album = releases.length == 1 ? releases.entries.single : null;
+  final albumCredits = albumArtists[album?.key];
   return (
     title: best.title,
     artist: best.artist,
-    album: releases.length == 1 ? releases.values.single : null,
+    album: album?.value,
+    albumArtist: albumCredits?.length == 1 ? albumCredits!.values.single : null,
   );
 }
 

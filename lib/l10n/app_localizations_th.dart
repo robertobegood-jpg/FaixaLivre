@@ -2211,4 +2211,40 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'คัดลอกเพลย์ลิสต์ M3U ที่มีอยู่';
+
+  @override
+  String get tabAlbumArtists => 'ศิลปินอัลบั้ม';
+
+  @override
+  String get sortAlbumArtistAZ => 'ศิลปินอัลบั้ม A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'ศิลปินอัลบั้ม Z–A';
+
+  @override
+  String get tagAlbumArtist => 'ศิลปินอัลบั้ม';
+
+  @override
+  String get tagGenre => 'แนวเพลง';
+
+  @override
+  String get tagDate => 'วันที่เผยแพร่';
+
+  @override
+  String get tagTrackNumber => 'หมายเลขแทร็ก';
+
+  @override
+  String get tagDiscNumber => 'หมายเลขแผ่น';
+
+  @override
+  String get tagComposer => 'ผู้แต่งเพลง';
+
+  @override
+  String get tagComment => 'หมายเหตุ';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

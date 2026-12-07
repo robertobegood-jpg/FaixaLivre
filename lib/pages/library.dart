@@ -23,7 +23,7 @@ import 'tag_editor.dart';
 import 'music_export.dart';
 
 /// Height of the library header (tab row); page content starts below it.
-const _headerH = 122.0;
+const _headerH = 131.0;
 
 class LibraryPage extends StatelessWidget {
   const LibraryPage({super.key, required this.tab});
@@ -54,8 +54,12 @@ class LibraryPage extends StatelessWidget {
                 LibrarySongSort.title,
               ),
               alphaLabel(
-                context.l10n.sortArtistAZ,
-                context.l10n.sortArtistZA,
+                app.sourceId == 'local'
+                    ? context.l10n.sortAlbumArtistAZ
+                    : context.l10n.sortArtistAZ,
+                app.sourceId == 'local'
+                    ? context.l10n.sortAlbumArtistZA
+                    : context.l10n.sortArtistZA,
                 LibrarySongSort.artist,
               ),
               alphaLabel(
@@ -85,7 +89,11 @@ class LibraryPage extends StatelessWidget {
         default:
           body = const _AlbumsBody();
           right = TextTabs(
-            labels: [context.l10n.sortTitleAZ, context.l10n.sortReleaseDate],
+            labels: [
+              context.l10n.sortTitleAZ,
+              context.l10n.sortReleaseDate,
+              context.l10n.sortAlbumArtistAZ,
+            ],
             selected: app.shelfSort,
             onChanged: (i) => app.update(() => app.shelfSort = i),
           );
@@ -140,7 +148,11 @@ class _LibraryHeader extends StatelessWidget {
       (l.tabSongs, n('tracks', lib?.tracks.length ?? 0), 'songs'),
       (l.tabAlbums, n('albums', lib?.albums.length ?? 0), 'albums'),
       (l.tabPlaylists, n('playlists', lib?.playlists.length ?? 0), 'playlists'),
-      (l.tabArtists, n('artists', lib?.artists.length ?? 0), 'artists'),
+      (
+        app.sourceId == 'local' ? l.tabAlbumArtists : l.tabArtists,
+        n('artists', lib?.artists.length ?? 0),
+        'artists',
+      ),
     ];
     final selected = math.max(0, tabs.indexWhere((t) => t.$3 == active));
     // The whole library is empty (no music source added, no local songs): show only the empty state, no tabs or Coverflow
@@ -165,17 +177,31 @@ class _LibraryHeader extends StatelessWidget {
           ),
           Positioned(
             left: 40,
-            // Right below the 72-high title bar drag area, level with the Settings title
+            right: 104,
             top: 72,
-            child: LineTabs(
-              showLine: false,
-              items: [for (final t in tabs) (t.$1, t.$2)],
-              selected: selected,
-              onChanged: (i) => app.replace('/library/${tabs[i].$3}'),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: LineTabs(
+                    showLine: false,
+                    items: [for (final t in tabs) (t.$1, t.$2)],
+                    selected: selected,
+                    onChanged: (i) => app.replace('/library/${tabs[i].$3}'),
+                  ),
+                ),
+                if (right != null)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: right,
+                  ),
+              ],
             ),
           ),
-          // Sort control sits left of the Coverflow button (40 wide + 24 gap)
-          if (right != null) Positioned(right: 104, top: 77, child: right!),
         ],
       ),
     );
@@ -338,13 +364,6 @@ String _releasedText(Album a) {
   return y > 0 ? '$y' : '';
 }
 
-/// Release time as a comparable number: the date if known, the start of the year if only the year, otherwise null.
-double? _releasedAt(Album a) {
-  final d = a.released;
-  if (d != null) return d.year + (d.month - 1) / 12 + (d.day - 1) / 365;
-  return a.year > 0 ? a.year.toDouble() : null;
-}
-
 class _ShelfTimelineData {
   const _ShelfTimelineData({required this.positions, required this.marks});
 
@@ -396,20 +415,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     // Library lists are immutable snapshots replaced as a whole, so identity
     // is a complete invalidation key for their contents.
     if (identical(input, _orderInput) && sort == _orderSort) return _ordered;
-    final list = List.of(input);
-    if (sort == 0) {
-      sortByPinyin(list, (a) => a.title);
-    } else {
-      // Release time: newest on the far left, unknown last, keeping their original order
-      final at = {for (final (i, a) in list.indexed) a: i};
-      list.sort((a, b) {
-        final x = _releasedAt(a), y = _releasedAt(b);
-        if (x != null && y != null && x != y) return y.compareTo(x);
-        if (x != null && y == null) return -1;
-        if (x == null && y != null) return 1;
-        return at[a]!.compareTo(at[b]!);
-      });
-    }
+    final list = sortedLibraryAlbums(input, sort);
     _orderInput = input;
     _orderSort = sort;
     return _ordered = List.unmodifiable(list);
@@ -434,10 +440,10 @@ class _AlbumsBodyState extends State<_AlbumsBody>
       for (var i = 0; i < list.length; i++) i.toDouble(),
     ]);
     final marks = <(int, String, int)>[];
-    if (sort == 0) {
+    if (sort != 1) {
       final seen = <String>{};
       for (final (i, a) in list.indexed) {
-        final initial = sortInitial(a.title);
+        final initial = sortInitial(sort == 2 ? a.artist : a.title);
         if (seen.add(initial)) marks.add((i, initial, 0));
       }
     } else {
@@ -719,8 +725,8 @@ class _AlbumsBodyState extends State<_AlbumsBody>
     final sort = context.appRead.shelfSort;
     final data = _timelineDataFor(list, sort);
     final positions = data.positions;
-    if (sort == 0) {
-      final cur = sortInitial(list[sel].title);
+    if (sort != 1) {
+      final cur = sortInitial(sort == 2 ? list[sel].artist : list[sel].title);
       final marks = <TickMark>[
         for (final (i, text, level) in data.marks)
           (pos: i.toDouble(), text: text, strong: text == cur, level: level),
@@ -731,7 +737,7 @@ class _AlbumsBodyState extends State<_AlbumsBody>
         positions: positions,
         marks: marks,
         current: sel,
-        hoverLabel: (_, i) => list[i].title,
+        hoverLabel: (_, i) => sort == 2 ? list[i].artist : list[i].title,
         onPick: pick,
       );
     }
@@ -2039,12 +2045,19 @@ class _SongSectionData {
   final int? year, monthNum;
 }
 
-SongRow _songRow(int n, Track t) =>
-    SongRow(n, t.title, t.artist, t.album, addedText(t.added), t.dur, t.cover);
+SongRow _songRow(int n, Track t) => SongRow(
+  n,
+  t.title,
+  t.libraryArtist,
+  t.album,
+  addedText(t.added),
+  t.dur,
+  t.cover,
+);
 
 String _alphaKey(Track t, LibrarySongSort sort) => switch (sort) {
   LibrarySongSort.title => t.title,
-  LibrarySongSort.artist => t.artist,
+  LibrarySongSort.artist => t.libraryArtist,
   LibrarySongSort.album => t.album,
   LibrarySongSort.added => '',
 };
@@ -2854,7 +2867,7 @@ class _ArtistsBodyState extends State<_ArtistsBody> {
           return _ArtistRowView(
             artist: a,
             subtitle: subtitle,
-            selected: a.name == app.track.artist,
+            selected: a.name == app.track.libraryArtist,
           );
         },
       ),

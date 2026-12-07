@@ -659,5 +659,17 @@
   "exportMusic": "Auf Gerät kopieren",
   "exportUnavailable": "Einige Titel sind lokal nicht verfügbar",
   "exportFailed": "Kopiervorgang konnte nicht abgeschlossen werden",
-  "exportPlaylistFile": "Vorhandene M3U-Wiedergabeliste kopieren"
+  "exportPlaylistFile": "Vorhandene M3U-Wiedergabeliste kopieren",
+  "tabAlbumArtists": "Albuminterpreten",
+  "sortAlbumArtistAZ": "Albuminterpret A–Z",
+  "sortAlbumArtistZA": "Albuminterpret Z–A",
+  "tagAlbumArtist": "Albuminterpret",
+  "tagGenre": "Genre",
+  "tagDate": "Veröffentlichungsdatum",
+  "tagTrackNumber": "Titelnummer",
+  "tagDiscNumber": "CD-Nummer",
+  "tagComposer": "Komponist",
+  "tagComment": "Kommentar",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

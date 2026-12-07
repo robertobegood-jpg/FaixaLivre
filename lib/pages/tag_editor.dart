@@ -48,8 +48,10 @@ class _TagEditor extends StatefulWidget {
 }
 
 class _TagEditorState extends State<_TagEditor> {
-  final _inputs = List.generate(3, (_) => TextEditingController());
-  final _focus = List.generate(3, (_) => FocusNode());
+  final _inputs = {
+    for (final field in AudioTagField.values) field: TextEditingController(),
+  };
+  final _focus = {for (final field in AudioTagField.values) field: FocusNode()};
   List<TagFile> _files = const [];
   List<String> _failed = const [];
   List<TagEdit>? _preview;
@@ -60,7 +62,8 @@ class _TagEditorState extends State<_TagEditor> {
   int _searched = 0;
   final _excluded = <String>{};
   final _expanded = <String>{};
-  bool get _canEditTags => _files.any((file) => supportsTagEditing(file.path));
+  List<AudioTagField> _fields = const [];
+  bool get _canEditTags => _fields.isNotEmpty;
   bool _busy = true;
   int? _saved;
 
@@ -77,13 +80,16 @@ class _TagEditorState extends State<_TagEditor> {
     if (!mounted) return;
     setState(() {
       _files = result.files;
+      final available = {
+        for (final file in _files) ...editableTagFields(file.path),
+      };
+      _fields = AudioTagField.values.where(available.contains).toList();
       _failed = result.failed;
       _busy = false;
       if (_single && _files.isNotEmpty) {
-        final (:title, :artist, :album) = _files.single.values;
-        _inputs[0].text = title;
-        _inputs[1].text = artist;
-        _inputs[2].text = album;
+        for (final field in _fields) {
+          _inputs[field]!.text = _files.single.valueOf(field);
+        }
       }
     });
     if (widget.searchLyrics && _files.isNotEmpty) {
@@ -94,32 +100,35 @@ class _TagEditorState extends State<_TagEditor> {
   @override
   void dispose() {
     _lookup?.close();
-    for (final controller in _inputs) {
+    for (final controller in _inputs.values) {
       controller.dispose();
     }
-    for (final node in _focus) {
+    for (final node in _focus.values) {
       node.dispose();
     }
     super.dispose();
   }
 
   void _prepare({required bool automatic}) {
-    String? input(int index) {
-      final text = _inputs[index].text;
-      if (_single) {
-        final (:title, :artist, :album) = _files.single.values;
-        if (text == [title, artist, album][index]) return null;
+    final manual = <AudioTagField, String>{};
+    if (!automatic) {
+      for (final field in _fields) {
+        final value = _inputs[field]!.text.trim();
+        final previous = _single ? _files.single.valueOf(field) : '';
+        if (value != previous) manual[field] = value;
       }
-      final value = text.trim();
-      return value.isEmpty && !_single ? null : value;
     }
-
-    final manual = (title: input(0), artist: input(1), album: input(2));
     setState(() {
       _preview = [
         for (final file in _files)
           if (supportsTagEditing(file.path))
-            ?planTagEdit(file, automatic ? suggestTags(file) : manual),
+            ?planTagEdit(
+              file,
+              automatic
+                  ? suggestTags(file)
+                  : (title: null, artist: null, album: null),
+              fields: manual,
+            ),
       ];
     });
   }
@@ -152,12 +161,22 @@ class _TagEditorState extends State<_TagEditor> {
         );
         final query = (
           title:
-              cleanTag(_single ? _inputs[0].text : file.values.title) ??
+              cleanTag(
+                _single
+                    ? _inputs[AudioTagField.title]!.text
+                    : file.values.title,
+              ) ??
               fileTitle,
           artist:
-              cleanTag(_single ? _inputs[1].text : file.values.artist) ??
+              cleanTag(
+                _single
+                    ? _inputs[AudioTagField.artist]!.text
+                    : file.values.artist,
+              ) ??
               fileArtist,
-          album: (_single ? _inputs[2].text : file.values.album).trim(),
+          album:
+              (_single ? _inputs[AudioTagField.album]!.text : file.values.album)
+                  .trim(),
         );
         if (lyrics) {
           final hit = await lookup.lookupLyrics(
@@ -173,8 +192,13 @@ class _TagEditorState extends State<_TagEditor> {
           final hit = await lookup.lookup(query, durationMs: file.durationMs);
           if (hit == null) {
             noMatch.add(file.path);
-          } else if (planTagEdit(file, hit) case final edit?) {
-            changes.add(edit);
+          } else {
+            final edit = planTagEdit(
+              file,
+              (title: hit.title, artist: hit.artist, album: hit.album),
+              fields: {AudioTagField.albumArtist: ?hit.albumArtist},
+            );
+            if (edit != null) changes.add(edit);
           }
         }
         if (!mounted || !identical(_lookup, lookup)) return;
@@ -232,22 +256,20 @@ class _TagEditorState extends State<_TagEditor> {
     }
   }
 
-  Widget _previewRow(TagEdit edit, List<String> labels) {
+  Widget _previewRow(TagEdit edit, Map<AudioTagField, String> labels) {
     final (:file, :changes) = edit;
-    final values = [changes.title, changes.artist, changes.album];
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _rowHeader(file),
-          for (final (index, value) in values.indexed)
-            if (value != null)
-              tx(
-                '${labels[index]}  \u2192  ${value.isEmpty ? '\u2014' : value}',
-                13,
-                c: P.muted,
-              ),
+          for (final MapEntry(:key, :value) in changes.entries)
+            tx(
+              '${labels[key]}  \u2192  ${value.isEmpty ? '\u2014' : value}',
+              13,
+              c: P.muted,
+            ),
         ],
       ),
     );
@@ -300,7 +322,20 @@ class _TagEditorState extends State<_TagEditor> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final labels = [l.playlistColTitle, l.tagArtist, l.playlistColAlbum];
+    final labels = {
+      AudioTagField.title: l.playlistColTitle,
+      AudioTagField.artist: l.tagArtist,
+      AudioTagField.album: l.playlistColAlbum,
+      AudioTagField.albumArtist: l.tagAlbumArtist,
+      AudioTagField.genre: l.tagGenre,
+      AudioTagField.date: l.tagDate,
+      AudioTagField.track: l.tagTrackNumber,
+      AudioTagField.disc: l.tagDiscNumber,
+      AudioTagField.composer: l.tagComposer,
+      AudioTagField.comment: l.tagComment,
+      AudioTagField.bpm: l.tagBpm,
+      AudioTagField.isrc: l.tagIsrc,
+    };
     final preview = _preview;
     final lyrics = _lyricPreview;
     final reviewing = preview != null || lyrics != null;
@@ -378,9 +413,9 @@ class _TagEditorState extends State<_TagEditor> {
                         c: P.muted,
                       ),
                       if (!_single) tx(l.tagKeepEmpty, 13, c: P.muted),
-                      for (final (index, label) in labels.indexed) ...[
+                      for (final field in _fields) ...[
                         const SizedBox(height: 12),
-                        tx(label, 13, w: w600),
+                        tx(labels[field]!, 13, w: w600),
                         const SizedBox(height: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -389,9 +424,9 @@ class _TagEditorState extends State<_TagEditor> {
                           ),
                           decoration: squircle(8, color: P.surface),
                           child: InputBox(
-                            controller: _inputs[index],
-                            focusNode: _focus[index],
-                            placeholder: label,
+                            controller: _inputs[field]!,
+                            focusNode: _focus[field]!,
+                            placeholder: labels[field]!,
                           ),
                         ),
                       ],

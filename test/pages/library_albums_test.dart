@@ -17,6 +17,29 @@ class _LibraryApp extends AppState {
 void main() {
   setUpAll(prepareEnv);
 
+  test('album artist order groups albums, breaks ties by title and ends with uncredited albums', () {
+    Album item(String id, String title, String artist) => Album(
+      id: id,
+      title: title,
+      artist: artist,
+      cover: '',
+      year: 0,
+      spine: 42,
+    );
+    final albums = [
+      item('z', 'A Title', 'Zebra'),
+      item('b2', 'Second', 'Banda'),
+      item('none', 'A Title', ''),
+      item('b1', 'First', 'Banda'),
+    ];
+    expect(sortedLibraryAlbums(albums, 2).map((a) => a.id), [
+      'b1',
+      'b2',
+      'z',
+      'none',
+    ]);
+  });
+
   testWidgets(
     'long album artist credits on record shelf spine do not overflow',
     (tester) async {

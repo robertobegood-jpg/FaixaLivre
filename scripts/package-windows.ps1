@@ -22,7 +22,7 @@ $setup = Join-Path $out "$name-setup.exe"
 foreach ($path in @($portable, $archive, $setup)) {
   if (Test-Path -LiteralPath $path) { throw "Output already exists: $path" }
 }
-foreach ($file in @('FaixaLivre.exe', 'flutter_windows.dll', 'libmpv-2.dll', 'ypm_qjs.dll', 'data\app.so', 'data\icudtl.dat')) {
+foreach ($file in @('FaixaLivre.exe', 'flutter_windows.dll', 'libmpv-2.dll', 'ypm_qjs.dll', 'tag.dll', 'tag_c.dll', 'licenses\taglib\COPYING.LGPL', 'licenses\taglib\COPYING.MPL', 'licenses\utfcpp\LICENSE', 'data\app.so', 'data\icudtl.dat')) {
   if (-not (Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) {
     throw "Missing build output: $file"
   }

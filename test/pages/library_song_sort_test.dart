@@ -214,14 +214,14 @@ void main() {
     ];
     expect(labels, containsAll(['A', 'Q', 'Y']));
 
-    await tester.tap(find.text('艺人 A-Z'));
+    await tester.tap(find.text('专辑艺术家 A–Z'));
     await tester.pumpAndSettle();
     expect(app.songSortDescending, isFalse);
     expectOrder(['夜曲', '安静', '晴天']);
 
-    await tester.tap(find.text('艺人 A-Z'));
+    await tester.tap(find.text('专辑艺术家 A–Z'));
     await tester.pumpAndSettle();
-    expect(find.text('艺人 Z-A'), findsOneWidget);
+    expect(find.text('专辑艺术家 Z–A'), findsOneWidget);
     expectOrder(['晴天', '安静', '夜曲']);
 
     await tester.tap(find.text('专辑 A-Z'));
@@ -311,7 +311,7 @@ void main() {
 
     final libraryTabs = tester.getRect(find.byType(LineTabs));
     final sortTabs = tester.getRect(find.byType(TextTabs));
-    expect(sortTabs.left, greaterThanOrEqualTo(libraryTabs.right));
+    expect(sortTabs.overlaps(libraryTabs), isFalse);
     expect(tester.takeException(), isNull);
   });
 }

@@ -2244,4 +2244,40 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get exportPlaylistFile => 'Bestaande M3U-afspeellijst kopiëren';
+
+  @override
+  String get tabAlbumArtists => 'Albumartiesten';
+
+  @override
+  String get sortAlbumArtistAZ => 'Albumartiest A–Z';
+
+  @override
+  String get sortAlbumArtistZA => 'Albumartiest Z–A';
+
+  @override
+  String get tagAlbumArtist => 'Albumartiest';
+
+  @override
+  String get tagGenre => 'Genre';
+
+  @override
+  String get tagDate => 'Releasedatum';
+
+  @override
+  String get tagTrackNumber => 'Tracknummer';
+
+  @override
+  String get tagDiscNumber => 'Schijfnummer';
+
+  @override
+  String get tagComposer => 'Componist';
+
+  @override
+  String get tagComment => 'Opmerking';
+
+  @override
+  String get tagBpm => 'BPM';
+
+  @override
+  String get tagIsrc => 'ISRC';
 }

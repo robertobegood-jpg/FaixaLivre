@@ -658,7 +658,7 @@
   "pluginDiagnosticsEmpty": "Nenhum registro de diagnóstico",
   "pluginDiagnosticsEmptySub": "Saídas do console, eventos de ciclo de vida e resultados de chamadas desta sessão aparecerão aqui",
   "tagEdit": "Editar tags",
-  "tagArtist": "Artista",
+  "tagArtist": "Artista da faixa",
   "tagFromFilename": "Preencher pelo nome do arquivo",
   "tagKeepEmpty": "Campos em branco mantêm as tags atuais.",
   "tagPreview": "Prévia",
@@ -671,5 +671,17 @@
   "exportMusic": "Copiar para dispositivo",
   "exportUnavailable": "Faixas sem arquivo local disponível",
   "exportFailed": "Não foi possível concluir a cópia",
-  "exportPlaylistFile": "Copiar uma playlist M3U existente"
+  "exportPlaylistFile": "Copiar uma playlist M3U existente",
+  "tabAlbumArtists": "Artistas do Álbum",
+  "sortAlbumArtistAZ": "Artista do Álbum A–Z",
+  "sortAlbumArtistZA": "Artista do Álbum Z–A",
+  "tagAlbumArtist": "Artista do Álbum",
+  "tagGenre": "Gênero",
+  "tagDate": "Data de lançamento",
+  "tagTrackNumber": "Número da faixa",
+  "tagDiscNumber": "Número do disco",
+  "tagComposer": "Compositor",
+  "tagComment": "Comentário",
+  "tagBpm": "BPM",
+  "tagIsrc": "ISRC"
 }

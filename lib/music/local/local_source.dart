@@ -62,6 +62,7 @@ class LocalEntry {
     required this.modified,
     this.size = 0,
     String? tagAlbumArtist,
+    this.readWithTagLib = false,
   }) : tagAlbumArtist = tagAlbumArtist ?? albumArtist;
 
   final String path, title, album, cover;
@@ -69,6 +70,7 @@ class LocalEntry {
   /// Raw album artist from the file's tags (empty when absent). Kept separate from
   /// [albumArtist] so [_fillAlbumArtists] can recompute fallbacks after incremental scans.
   final String tagAlbumArtist;
+  final bool readWithTagLib;
 
   /// Filled in by [_fillAlbumArtists] after the scan when the tags don't have it.
   String albumArtist;
@@ -246,11 +248,9 @@ class LocalSource extends Source {
     final byArtist = <String, List<LocalEntry>>{};
     final byAlbumArtist = <String, List<LocalEntry>>{};
     for (final e in list) {
-      if (e.album.isNotEmpty) {
-        (byAlbum[albumId(e)] ??= []).add(e);
-        if (e.albumArtist.isNotEmpty) {
-          (byAlbumArtist[artistId(e.albumArtist)] ??= []).add(e);
-        }
+      if (e.album.isNotEmpty) (byAlbum[albumId(e)] ??= []).add(e);
+      if (e.albumArtist.isNotEmpty) {
+        (byAlbumArtist[artistId(e.albumArtist)] ??= []).add(e);
       }
       for (final a in e.artists) {
         (byArtist[artistId(a)] ??= []).add(e);
@@ -291,7 +291,14 @@ class LocalSource extends Source {
   }
 
   Album _album(LocalEntry e, {bool withAlbumCover = false}) => e.album.isEmpty
-      ? const Album(id: '', name: '')
+      ? Album(
+          id: '',
+          name: '',
+          artists: [
+            if (e.albumArtist.isNotEmpty)
+              Artist(id: artistId(e.albumArtist), name: e.albumArtist),
+          ],
+        )
       : Album(
           id: albumId(e),
           name: e.album,
@@ -322,10 +329,13 @@ class LocalSource extends Source {
     ];
   }
 
-  List<Artist> _artists() {
+  List<Artist> _artists({bool byAlbum = false}) {
     final names = <String, String>{};
     for (final e in _entries) {
-      for (final a in e.artists) {
+      for (final a
+          in byAlbum && e.albumArtist.isNotEmpty
+              ? [e.albumArtist]
+              : e.artists) {
         names.putIfAbsent(artistId(a), () => a);
       }
     }
@@ -349,7 +359,7 @@ class LocalSource extends Source {
           tracks: [for (final e in recent.take(30)) track(e)],
         ),
         Section(title: L.tabAlbums, albums: albums),
-        Section(title: L.tabArtists, artists: _artists()),
+        Section(title: L.tabAlbumArtists, artists: _artists(byAlbum: true)),
       ],
     );
   }
@@ -409,7 +419,7 @@ class LocalSource extends Source {
     return switch (kind) {
       SearchKind.tracks => SearchResult(tracks: _entries.map(track).toList()),
       SearchKind.albums => SearchResult(albums: _albums(_entries)),
-      SearchKind.artists => SearchResult(artists: _artists()),
+      SearchKind.artists => SearchResult(artists: _artists(byAlbum: true)),
       _ => const SearchResult(),
     };
   }
@@ -423,6 +433,9 @@ class LocalSource extends Source {
       tracks: es.map(track).toList(),
     );
   }
+
+  Iterable<Track> tracksForAlbumArtist(String id) =>
+      (_byAlbumArtist[id] ?? const <LocalEntry>[]).map(track);
 
   @override
   Future<ArtistPage> artist(String id) async {
@@ -686,6 +699,7 @@ LocalEntry _cloneEntry(LocalEntry e, {String? path, String? cover}) =>
       album: e.album,
       albumArtist: e.tagAlbumArtist,
       tagAlbumArtist: e.tagAlbumArtist,
+      readWithTagLib: e.readWithTagLib,
       year: e.year,
       disc: e.disc,
       number: e.number,
@@ -751,7 +765,9 @@ void _fillAlbumArtists(List<LocalEntry> entries) {
     folderCover = coverIn(albumFolder);
   }
 
+  final nativeTags = usesNativeLibraryTags(path);
   if (cached != null &&
+      (!nativeTags || cached.readWithTagLib) &&
       cached.modified.millisecondsSinceEpoch ==
           stat.modified.millisecondsSinceEpoch &&
       cached.size == stat.size) {
@@ -795,7 +811,7 @@ void _fillAlbumArtists(List<LocalEntry> entries) {
     cover = tagCovers[key] ??= _saveCover(m.pictures, key, cacheDir);
   }
 
-  final rawAlbumArtist = album.isEmpty ? '' : albumArtist;
+  final rawAlbumArtist = albumArtist;
   return (
     LocalEntry(
       path: path,
@@ -804,6 +820,7 @@ void _fillAlbumArtists(List<LocalEntry> entries) {
       album: album,
       albumArtist: rawAlbumArtist,
       tagAlbumArtist: rawAlbumArtist,
+      readWithTagLib: nativeTags,
       year: m?.year?.year ?? 0,
       disc: m?.discNumber ?? folderDisc ?? 0,
       number: m?.trackNumber ?? 0,
