@@ -135,7 +135,7 @@ List<McpTool> buildCoreTools() => [
     core: true,
     readOnly: false,
     idempotent: false,
-    description: 'Control YesPlayMusic playback: play, pause, toggle, next, prev, seek (seconds), seek_by (delta seconds), volume (0.0-1.0), mute, shuffle, or repeat.',
+    description: 'Control FaixaLivre playback: play, pause, toggle, next, prev, seek (seconds), seek_by (delta seconds), volume (0.0-1.0), mute, shuffle, or repeat.',
     inputSchema: const {
       'type': 'object',
       'properties': {
@@ -613,7 +613,7 @@ List<McpTool> buildCoreTools() => [
     readOnly: true,
     idempotent: true,
     description:
-        'Discover additional YesPlayMusic MCP tools on demand (lazy loading). '
+        'Discover additional FaixaLivre MCP tools on demand (lazy loading). '
         'Filter by category (lyrics, playlist, library, discovery, radio, comments, sources, navigation) '
         'or keyword query. Discovered tools are unlocked for this session and can be called directly or via ypm_call_tool.',
     inputSchema: const {
@@ -669,7 +669,7 @@ List<McpTool> buildCoreTools() => [
     readOnly: false,
     idempotent: false,
     description:
-        'Invoke any lazy-loaded YesPlayMusic tool by name after discovering it via ypm_discover_tools. '
+        'Invoke any lazy-loaded FaixaLivre tool by name after discovering it via ypm_discover_tools. '
         'Useful for clients that do not dynamically refresh tools/list.',
     inputSchema: const {
       'type': 'object',

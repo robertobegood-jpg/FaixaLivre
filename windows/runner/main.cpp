@@ -12,10 +12,8 @@
 
 namespace {
 
-#ifndef YPM_PORTABLE_BUILD
 constexpr wchar_t kAppUserModelId[] = L"FaixaLivre.Player";
 constexpr wchar_t kAppDisplayName[] = L"FaixaLivre";
-#endif
 
 std::wstring ExecutableDir() {
   std::wstring path(MAX_PATH, L'\0');
@@ -34,10 +32,15 @@ std::wstring ExecutableDir() {
   return slash == std::wstring::npos ? std::wstring{} : path.substr(0, slash);
 }
 
-#ifdef YPM_PORTABLE_BUILD
-bool InitializePortableProfile() {
-  const auto directory = ExecutableDir();
+bool HasPortableMarker(const std::wstring& directory) {
   if (directory.empty()) return false;
+  const auto marker = directory + L"\\faixalivre.portable";
+  const auto attributes = ::GetFileAttributesW(marker.c_str());
+  return attributes != INVALID_FILE_ATTRIBUTES &&
+         (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+}
+
+bool InitializePortableProfile(const std::wstring& directory) {
   const auto profile = directory + L"\\profile";
   if (!::CreateDirectoryW(profile.c_str(), nullptr) &&
       ::GetLastError() != ERROR_ALREADY_EXISTS) {
@@ -47,9 +50,10 @@ bool InitializePortableProfile() {
   return attributes != INVALID_FILE_ATTRIBUTES &&
          (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 &&
          ::SetEnvironmentVariableW(L"APPDATA", profile.c_str()) &&
-         ::SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str());
+         ::SetEnvironmentVariableW(L"LOCALAPPDATA", profile.c_str()) &&
+         ::SetEnvironmentVariableW(L"FAIXALIVRE_PORTABLE", L"1");
 }
-#else
+
 void WriteRegString(HKEY key, const wchar_t* name, const std::wstring& value) {
   const DWORD bytes = static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t));
   ::RegSetValueExW(key, name, 0, REG_SZ,
@@ -80,8 +84,6 @@ void RegisterAppIdentity() {
   ::RegCloseKey(key);
 }
 
-#endif
-
 }  // namespace
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -92,14 +94,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     CreateAndAttachConsole();
   }
 
-#ifdef YPM_PORTABLE_BUILD
-  if (!InitializePortableProfile()) {
+  const auto directory = ExecutableDir();
+  const bool portable = HasPortableMarker(directory);
+  if (portable && !InitializePortableProfile(directory)) {
     ::MessageBoxW(nullptr, L"Could not open the profile folder. Extract the ZIP "
                            L"to a folder where you can save files.",
                   L"FaixaLivre Portable", MB_OK | MB_ICONERROR);
     return EXIT_FAILURE;
   }
-#endif
+  if (portable) ypm_single_instance::SetPortableDirectory(directory);
 
   // Decide before touching any shared state (prefs, LevelDB, media): only the
   // first process may start up; later ones activate the existing window and
@@ -114,11 +117,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                : EXIT_FAILURE;
   }
 
-#ifdef YPM_PORTABLE_BUILD
-  ::SetCurrentProcessExplicitAppUserModelID(L"FaixaLivre.Player.Portable");
-#else
-  RegisterAppIdentity();
-#endif
+  if (portable) {
+    ::SetCurrentProcessExplicitAppUserModelID(L"FaixaLivre.Player.Portable");
+  } else {
+    RegisterAppIdentity();
+  }
 
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.

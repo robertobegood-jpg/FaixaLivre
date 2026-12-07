@@ -1,5 +1,6 @@
 #include "single_instance.h"
 
+#include <cstdint>
 #include <limits>
 
 namespace {
@@ -8,21 +9,9 @@ namespace {
 // the per-user %APPDATA%, but activation can only target a window in the
 // same session anyway; cross-user single instance is neither possible (no
 // window to message) nor desirable on a multi-user machine.
-#ifdef YPM_PORTABLE_BUILD
-constexpr wchar_t kMutexName[] =
-    L"Local\\FaixaLivre-Portable-SingleInstance";
-constexpr wchar_t kMessageName[] =
-    L"FaixaLivre-Portable-ActivateInstance";
-constexpr wchar_t kWindowPropertyName[] =
-    L"FaixaLivre-Portable-InstanceWindow";
-#else
-constexpr wchar_t kMutexName[] =
-    L"Local\\FaixaLivre-SingleInstance";
-constexpr wchar_t kMessageName[] =
-    L"FaixaLivre-ActivateInstance";
-constexpr wchar_t kWindowPropertyName[] =
-    L"FaixaLivre-InstanceWindow";
-#endif
+std::wstring g_mutex_name = L"Local\\FaixaLivre-SingleInstance";
+std::wstring g_message_name = L"FaixaLivre-ActivateInstance";
+std::wstring g_property_name = L"FaixaLivre-InstanceWindow";
 
 // Time to wait for the primary instance's window to appear and answer. The
 // window only pumps messages once Flutter startup finishes, which can take
@@ -34,7 +23,7 @@ constexpr DWORD kHandshakeTimeoutMs = 2000;
 UINT g_activation_message = 0;
 
 BOOL CALLBACK FindInstanceWindow(HWND hwnd, LPARAM lparam) {
-  if (::GetPropW(hwnd, kWindowPropertyName) != nullptr) {
+  if (::GetPropW(hwnd, g_property_name.c_str()) != nullptr) {
     *reinterpret_cast<HWND*>(lparam) = hwnd;
     return FALSE;
   }
@@ -106,20 +95,34 @@ class Win32Probe {
 
 namespace ypm_single_instance {
 
+void SetPortableDirectory(const std::wstring& directory) {
+  auto normalized = directory;
+  ::CharLowerBuffW(normalized.data(), static_cast<DWORD>(normalized.size()));
+  std::uint64_t hash = 14695981039346656037ull;
+  for (const auto character : normalized) {
+    hash ^= character;
+    hash *= 1099511628211ull;
+  }
+  const auto prefix = L"FaixaLivre-Portable-" + std::to_wstring(hash);
+  g_mutex_name = L"Local\\" + prefix + L"-SingleInstance";
+  g_message_name = prefix + L"-ActivateInstance";
+  g_property_name = prefix + L"-InstanceWindow";
+}
+
 UINT ActivationMessage() {
   if (g_activation_message == 0) {
-    g_activation_message = ::RegisterWindowMessageW(kMessageName);
+    g_activation_message = ::RegisterWindowMessageW(g_message_name.c_str());
   }
   return g_activation_message;
 }
 
 void MarkAsInstanceWindow(HWND hwnd) {
-  ::SetPropW(hwnd, kWindowPropertyName,
+  ::SetPropW(hwnd, g_property_name.c_str(),
              reinterpret_cast<HANDLE>(static_cast<UINT_PTR>(1)));
 }
 
 void UnmarkInstanceWindow(HWND hwnd) {
-  ::RemovePropW(hwnd, kWindowPropertyName);
+  ::RemovePropW(hwnd, g_property_name.c_str());
 }
 
 StartupDecision ResolveStartup() {
@@ -131,7 +134,7 @@ StartupDecision ResolveStartup() {
   // anyway, and exiting would make YesPlayMusic unusable for everyone hit
   // by it. Documented as a deliberate fail-open.
   const HANDLE mutex =
-      ::CreateMutexW(nullptr, TRUE, kMutexName);
+      ::CreateMutexW(nullptr, TRUE, g_mutex_name.c_str());
   if (mutex == nullptr) {
     return decision;
   }

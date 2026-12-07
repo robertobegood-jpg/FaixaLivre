@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+#include <string>
+
 #include "single_instance_loop.h"
 
 namespace ypm_single_instance {
@@ -11,6 +13,9 @@ namespace ypm_single_instance {
 // and the primary window (echoed as LRESULT to confirm the handshake). It is
 // defined exactly once here so the two sides cannot diverge. 'YPM\x01'.
 inline constexpr UINT_PTR kActivationToken = 0x59504D01;
+
+// Selects a separate namespace for each extracted portable folder.
+void SetPortableDirectory(const std::wstring& directory);
 
 // Registered-window-message id, or 0 if registration failed. Callers must
 // treat 0 as "no activation protocol": comparing a message against 0 would

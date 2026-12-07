@@ -1,5 +1,5 @@
 /// App version, same as version in pubspec.yaml (checked by test/version_test.dart).
-const appVersion = '3.1.2';
+const appVersion = '3.1.3';
 const appName = 'FaixaLivre';
 const releaseRepository = 'robertobegood-jpg/FaixaLivre';
 

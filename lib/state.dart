@@ -365,7 +365,9 @@ class AppState extends ChangeNotifier {
   /// Can also be set with --dart-define=MUSIC_DIRS=/a:/b (separated by ; on Windows).
   static List<String> defaultMusicFolders() {
     const env = String.fromEnvironment('MUSIC_DIRS');
-    if (env.isEmpty && const bool.fromEnvironment('YPM_PORTABLE')) return [];
+    if (env.isEmpty && Platform.environment['FAIXALIVRE_PORTABLE'] == '1') {
+      return [];
+    }
     final dirs = env.isNotEmpty
         ? env.split(Platform.isWindows ? ';' : ':')
         : [p.join(_home, 'Music'), p.join(_home, 'Documents', 'Music')];

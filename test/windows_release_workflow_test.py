@@ -19,8 +19,8 @@ class WindowsReleaseWorkflowTest(unittest.TestCase):
     def test_windows_packaging_uses_architecture_paths_and_asset_names(self):
         self.assertIn('BUILD_DIR="build/windows/$ARCH/runner/Release"', WORKFLOW)
         self.assertIn('"//DAppArch=$ARCH"', WORKFLOW)
-        self.assertIn("YesPlayMusic-$VERSION-windows-$ARCH-setup", WORKFLOW)
-        self.assertIn("YesPlayMusic-$VERSION-windows-$ARCH-portable.zip", WORKFLOW)
+        self.assertIn("FaixaLivre-$VERSION-windows-$ARCH-setup", WORKFLOW)
+        self.assertIn("FaixaLivre-$VERSION-windows-$ARCH-portatil.zip", WORKFLOW)
         self.assertIn('> "dist/$APPCAST"', WORKFLOW)
 
     def test_ci_builds_windows_x64_and_arm64_on_native_runners(self):

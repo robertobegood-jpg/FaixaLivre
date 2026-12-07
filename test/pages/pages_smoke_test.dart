@@ -120,20 +120,10 @@ void main() {
   testWidgets('sidebar logo is non-interactive', (t) async {
     await boot(t);
 
-    final logo = find.byWidgetPredicate(
-      (w) =>
-          w is Image &&
-          w.image is AssetImage &&
-          (w.image as AssetImage).assetName == 'assets/icons/png/24/logo.png',
-    );
+    final logo = find.byKey(const ValueKey('sidebar-app-logo'));
     expect(logo, findsOneWidget);
     expect(find.ancestor(of: logo, matching: find.byType(Tap)), findsNothing);
-    expect(
-      t.getSize(
-        find.ancestor(of: logo, matching: find.byType(Container)).first,
-      ),
-      const Size(40, 40),
-    );
+    expect(t.getSize(logo), const Size(40, 40));
 
     final before = app.path;
     await t.tap(logo);

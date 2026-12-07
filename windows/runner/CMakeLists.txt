@@ -43,10 +43,6 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTT
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 
-if("$ENV{YPM_PORTABLE_BUILD}" STREQUAL "1")
-  target_compile_definitions(${BINARY_NAME} PRIVATE YPM_PORTABLE_BUILD)
-endif()
-
 # Debug/profile builds keep their data out of the release folder
 # (native/app_dir_name.h; AppState._appDirName on the Dart side).
 target_compile_definitions(${BINARY_NAME} PRIVATE "$<$<OR:$<CONFIG:Debug>,$<CONFIG:Profile>>:YPM_DEV>")

@@ -9,7 +9,7 @@
 
 namespace {
 
-constexpr wchar_t kAppUserModelId[] = L"0xTangerine.YesPlayMusic";
+constexpr wchar_t kAppUserModelId[] = L"FaixaLivre.Player";
 constexpr wchar_t kToastGroup[] = L"yesplaymusic";
 constexpr wchar_t kDefaultTag[] = L"track_change";
 

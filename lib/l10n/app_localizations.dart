@@ -3166,7 +3166,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluginErrMinAppVersion.
   ///
   /// In zh, this message translates to:
-  /// **'需要 YesPlayMusic {required} 或更新的版本，当前是 {current}'**
+  /// **'需要 FaixaLivre {required} 或更新的版本，当前是 {current}'**
   String pluginErrMinAppVersion(String required, String current);
 
   /// No description provided for @pluginErrEmptyLink.
@@ -3304,7 +3304,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluginErrMinVersionSimple.
   ///
   /// In zh, this message translates to:
-  /// **'{name} 需要 YesPlayMusic {version} 或更新的版本'**
+  /// **'{name} 需要 FaixaLivre {version} 或更新的版本'**
   String pluginErrMinVersionSimple(String name, String version);
 
   /// No description provided for @pluginErrProcessExited.

@@ -238,18 +238,19 @@ jobs:
         run: |
           mkdir -p dist
           BUILD_DIR="build/windows/$ARCH/runner/Release"
-          test -f "$BUILD_DIR/YesPlayMusic.exe"
-          OUTPUT_BASE="YesPlayMusic-$VERSION-windows-$ARCH-setup"
+          test -f "$BUILD_DIR/FaixaLivre.exe"
+          OUTPUT_BASE="FaixaLivre-$VERSION-windows-$ARCH-setup"
           REL="$(cygpath -w "$PWD/$BUILD_DIR")"
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -x "$ISCC" ] || choco install innosetup --no-progress -y
           "$ISCC" "//DAppVersion=$VERSION" "//DAppArch=$ARCH" "//DSourceDir=$REL" "//DOutputBaseFilename=$OUTPUT_BASE" windows/packaging/installer.iss
-          (cd "$BUILD_DIR" && 7z a -tzip "$GITHUB_WORKSPACE/dist/YesPlayMusic-$VERSION-windows-$ARCH-portable.zip" .)
+          touch "$BUILD_DIR/faixalivre.portable"
+          (cd "$BUILD_DIR" && 7z a -tzip "$GITHUB_WORKSPACE/dist/FaixaLivre-$VERSION-windows-$ARCH-portatil.zip" .)
 
       - name: Appcast
         if: steps.sparkle.outcome == 'success'
         run: |
-          EXE="dist/YesPlayMusic-$VERSION-windows-$ARCH-setup.exe"
+          EXE="dist/FaixaLivre-$VERSION-windows-$ARCH-setup.exe"
           test -f "$EXE"
           printf '%s\n' "$WINDOWS_DSA_PRIVATE_KEY" > "$RUNNER_TEMP/dsa_priv.pem"
           # WinSparkle 的 DSA 签名：对文件的 SHA-1 再做 DSA(SHA-1) 签名

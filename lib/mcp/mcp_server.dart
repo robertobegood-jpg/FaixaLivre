@@ -526,12 +526,12 @@ class McpServer {
       },
       'serverInfo': {'name': 'yesplaymusic', 'version': appVersion},
       'instructions': _config.lazyLoading
-          ? 'YesPlayMusic MCP Server (lazy-loading mode). Core playback/search/queue '
+          ? 'FaixaLivre MCP Server (lazy-loading mode). Core playback/search/queue '
                 'tools are directly available. Call ypm_discover_tools(category or query) '
                 'to inspect and unlock additional toolsets (lyrics, playlist, library, '
                 'discovery, radio, comments, sources, navigation), then call them directly '
                 'or via ypm_call_tool.'
-          : 'YesPlayMusic MCP Server (full-exposure mode). All tools supported by currently '
+          : 'FaixaLivre MCP Server (full-exposure mode). All tools supported by currently '
                 'loaded music sources are available directly.',
     };
   }

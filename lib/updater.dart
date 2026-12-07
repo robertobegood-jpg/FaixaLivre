@@ -40,7 +40,10 @@ class Updater extends ChangeNotifier {
   static const releasesPage = 'https://github.com/$_repo/releases';
 
   /// Auto-update with Sparkle / WinSparkle.
-  bool get native => _sparkle && (Platform.isMacOS || Platform.isWindows);
+  bool get native =>
+      _sparkle &&
+      Platform.environment['FAIXALIVRE_PORTABLE'] != '1' &&
+      (Platform.isMacOS || Platform.isWindows);
 
   /// Automatically check for updates (can be turned off in Settings).
   bool autoCheck = true;

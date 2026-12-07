@@ -1789,7 +1789,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pluginErrMinAppVersion(String required, String current) {
-    return 'Nécessite YesPlayMusic $required ou ultérieur (actuel : $current)';
+    return 'Nécessite FaixaLivre $required ou ultérieur (actuel : $current)';
   }
 
   @override
@@ -1888,7 +1888,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pluginErrMinVersionSimple(String name, String version) {
-    return '$name nécessite YesPlayMusic $version ou ultérieur';
+    return '$name nécessite FaixaLivre $version ou ultérieur';
   }
 
   @override

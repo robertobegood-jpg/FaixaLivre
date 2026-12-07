@@ -2,9 +2,11 @@
 
 FaixaLivre é um fork independente do [YesPlayMusic, de qier222](https://github.com/qier222/YesPlayMusic), distribuído sob a [GPL-3.0](LICENSE). A primeira versão do fork, de 7 de dezembro de 2026, traz abertura pelo índice salvo, edição de tags por álbum, busca de tags no MusicBrainz, busca de letras no LRCLIB e exportação de playlists para pastas e dispositivos que o sistema disponibiliza como pastas.
 
-As versões do FaixaLivre ficam nas [Releases do fork](https://github.com/robertobegood-jpg/FaixaLivre/releases). Em **Configurações → Sobre**, é possível verificar atualizações manualmente ou ativar a verificação automática. No ZIP portátil, o app mantém o perfil junto ao executável e abre a página da nova versão para o download.
+As versões do [FaixaLivre](https://github.com/robertobegood-jpg/FaixaLivre/releases) oferecem um instalador e um ZIP portátil para Windows. A edição instalada guarda o perfil no usuário do Windows. A portátil usa a pasta `profile` ao lado do executável.
 
-Para compilar com um perfil portátil no Windows, configure a variável de ambiente `YPM_PORTABLE_BUILD=1` antes de executar `flutter build windows --release --dart-define=YPM_PORTABLE=true`.
+Em **Configurações → Sobre**, você pode verificar atualizações manualmente ou deixar a verificação automática ativada.
+
+Para compilar no Windows, execute `flutter build windows --release`. O script `scripts/package-windows.ps1` gera o instalador e o ZIP a partir dos mesmos arquivos compilados. O ZIP inclui o marcador `faixalivre.portable`.
 
 O texto abaixo é a documentação do projeto original.
 
