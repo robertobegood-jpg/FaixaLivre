@@ -671,5 +671,11 @@
   "tagComposer": "작곡가",
   "tagComment": "설명",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "목록",
+  "albumArtistsGrid": "격자",
+  "albumArtistsAlbumsMost": "앨범 많은 순",
+  "albumArtistsAlbumsFewest": "앨범 적은 순",
+  "albumArtistsSongsMost": "곡 많은 순",
+  "albumArtistsSongsFewest": "곡 적은 순"
 }

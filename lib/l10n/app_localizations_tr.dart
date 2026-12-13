@@ -2265,4 +2265,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Liste';
+
+  @override
+  String get albumArtistsGrid => 'Izgara';
+
+  @override
+  String get albumArtistsAlbumsMost => 'En çok albüm';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'En az albüm';
+
+  @override
+  String get albumArtistsSongsMost => 'En çok şarkı';
+
+  @override
+  String get albumArtistsSongsFewest => 'En az şarkı';
 }

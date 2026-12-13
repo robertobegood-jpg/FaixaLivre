@@ -683,5 +683,11 @@
   "tagComposer": "ผู้แต่งเพลง",
   "tagComment": "หมายเหตุ",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "รายการ",
+  "albumArtistsGrid": "ตาราง",
+  "albumArtistsAlbumsMost": "อัลบั้มมากที่สุด",
+  "albumArtistsAlbumsFewest": "อัลบั้มน้อยที่สุด",
+  "albumArtistsSongsMost": "เพลงมากที่สุด",
+  "albumArtistsSongsFewest": "เพลงน้อยที่สุด"
 }

@@ -2263,4 +2263,22 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Danh sách';
+
+  @override
+  String get albumArtistsGrid => 'Lưới';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Nhiều album nhất';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Ít album nhất';
+
+  @override
+  String get albumArtistsSongsMost => 'Nhiều bài hát nhất';
+
+  @override
+  String get albumArtistsSongsFewest => 'Ít bài hát nhất';
 }

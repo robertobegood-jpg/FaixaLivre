@@ -2247,4 +2247,22 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'รายการ';
+
+  @override
+  String get albumArtistsGrid => 'ตาราง';
+
+  @override
+  String get albumArtistsAlbumsMost => 'อัลบั้มมากที่สุด';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'อัลบั้มน้อยที่สุด';
+
+  @override
+  String get albumArtistsSongsMost => 'เพลงมากที่สุด';
+
+  @override
+  String get albumArtistsSongsFewest => 'เพลงน้อยที่สุด';
 }

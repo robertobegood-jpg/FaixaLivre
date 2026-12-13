@@ -3990,6 +3990,42 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'ISRC'**
   String get tagIsrc;
+
+  /// Album artist list view
+  ///
+  /// In zh, this message translates to:
+  /// **'列表'**
+  String get albumArtistsList;
+
+  /// Album artist grid view
+  ///
+  /// In zh, this message translates to:
+  /// **'网格'**
+  String get albumArtistsGrid;
+
+  /// Sort album artists by album count, highest first
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑最多'**
+  String get albumArtistsAlbumsMost;
+
+  /// Sort album artists by album count, lowest first
+  ///
+  /// In zh, this message translates to:
+  /// **'专辑最少'**
+  String get albumArtistsAlbumsFewest;
+
+  /// Sort album artists by song count, highest first
+  ///
+  /// In zh, this message translates to:
+  /// **'歌曲最多'**
+  String get albumArtistsSongsMost;
+
+  /// Sort album artists by song count, lowest first
+  ///
+  /// In zh, this message translates to:
+  /// **'歌曲最少'**
+  String get albumArtistsSongsFewest;
 }
 
 class _AppLocalizationsDelegate

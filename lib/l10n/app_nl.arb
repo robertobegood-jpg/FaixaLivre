@@ -683,5 +683,11 @@
   "tagComposer": "Componist",
   "tagComment": "Opmerking",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "Lijst",
+  "albumArtistsGrid": "Raster",
+  "albumArtistsAlbumsMost": "Meeste albums",
+  "albumArtistsAlbumsFewest": "Minste albums",
+  "albumArtistsSongsMost": "Meeste nummers",
+  "albumArtistsSongsFewest": "Minste nummers"
 }

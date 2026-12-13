@@ -2278,4 +2278,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Elenco';
+
+  @override
+  String get albumArtistsGrid => 'Griglia';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Più album';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Meno album';
+
+  @override
+  String get albumArtistsSongsMost => 'Più brani';
+
+  @override
+  String get albumArtistsSongsFewest => 'Meno brani';
 }

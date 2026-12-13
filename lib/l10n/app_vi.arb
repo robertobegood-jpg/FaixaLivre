@@ -683,5 +683,11 @@
   "tagComposer": "Nhạc sĩ",
   "tagComment": "Bình luận",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "Danh sách",
+  "albumArtistsGrid": "Lưới",
+  "albumArtistsAlbumsMost": "Nhiều album nhất",
+  "albumArtistsAlbumsFewest": "Ít album nhất",
+  "albumArtistsSongsMost": "Nhiều bài hát nhất",
+  "albumArtistsSongsFewest": "Ít bài hát nhất"
 }

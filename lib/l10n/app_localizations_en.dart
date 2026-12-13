@@ -2265,4 +2265,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'List';
+
+  @override
+  String get albumArtistsGrid => 'Grid';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Most albums';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Fewest albums';
+
+  @override
+  String get albumArtistsSongsMost => 'Most songs';
+
+  @override
+  String get albumArtistsSongsFewest => 'Fewest songs';
 }

@@ -2226,4 +2226,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => '목록';
+
+  @override
+  String get albumArtistsGrid => '격자';
+
+  @override
+  String get albumArtistsAlbumsMost => '앨범 많은 순';
+
+  @override
+  String get albumArtistsAlbumsFewest => '앨범 적은 순';
+
+  @override
+  String get albumArtistsSongsMost => '곡 많은 순';
+
+  @override
+  String get albumArtistsSongsFewest => '곡 적은 순';
 }

@@ -683,5 +683,11 @@
   "tagComposer": "Besteci",
   "tagComment": "Yorum",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "Liste",
+  "albumArtistsGrid": "Izgara",
+  "albumArtistsAlbumsMost": "En çok albüm",
+  "albumArtistsAlbumsFewest": "En az albüm",
+  "albumArtistsSongsMost": "En çok şarkı",
+  "albumArtistsSongsFewest": "En az şarkı"
 }

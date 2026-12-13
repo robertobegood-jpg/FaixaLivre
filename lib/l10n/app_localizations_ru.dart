@@ -2271,4 +2271,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Список';
+
+  @override
+  String get albumArtistsGrid => 'Сетка';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Больше альбомов';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Меньше альбомов';
+
+  @override
+  String get albumArtistsSongsMost => 'Больше песен';
+
+  @override
+  String get albumArtistsSongsFewest => 'Меньше песен';
 }

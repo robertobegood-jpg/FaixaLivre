@@ -2212,6 +2212,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => '列表';
+
+  @override
+  String get albumArtistsGrid => '网格';
+
+  @override
+  String get albumArtistsAlbumsMost => '专辑最多';
+
+  @override
+  String get albumArtistsAlbumsFewest => '专辑最少';
+
+  @override
+  String get albumArtistsSongsMost => '歌曲最多';
+
+  @override
+  String get albumArtistsSongsFewest => '歌曲最少';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -4421,4 +4439,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => '清單';
+
+  @override
+  String get albumArtistsGrid => '格狀';
+
+  @override
+  String get albumArtistsAlbumsMost => '專輯最多';
+
+  @override
+  String get albumArtistsAlbumsFewest => '專輯最少';
+
+  @override
+  String get albumArtistsSongsMost => '歌曲最多';
+
+  @override
+  String get albumArtistsSongsFewest => '歌曲最少';
 }

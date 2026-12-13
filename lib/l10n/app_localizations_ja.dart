@@ -2225,4 +2225,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'リスト';
+
+  @override
+  String get albumArtistsGrid => 'グリッド';
+
+  @override
+  String get albumArtistsAlbumsMost => 'アルバムが多い順';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'アルバムが少ない順';
+
+  @override
+  String get albumArtistsSongsMost => '曲が多い順';
+
+  @override
+  String get albumArtistsSongsFewest => '曲が少ない順';
 }

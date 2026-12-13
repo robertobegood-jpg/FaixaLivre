@@ -1628,5 +1628,17 @@
   "tagBpm": "BPM",
   "@tagBpm": { "description": "Tempo in beats per minute in the file tag editor" },
   "tagIsrc": "ISRC",
-  "@tagIsrc": { "description": "International Standard Recording Code in the file tag editor" }
+  "@tagIsrc": { "description": "International Standard Recording Code in the file tag editor" },
+  "albumArtistsList": "列表",
+  "@albumArtistsList": { "description": "Album artist list view" },
+  "albumArtistsGrid": "网格",
+  "@albumArtistsGrid": { "description": "Album artist grid view" },
+  "albumArtistsAlbumsMost": "专辑最多",
+  "@albumArtistsAlbumsMost": { "description": "Sort album artists by album count, highest first" },
+  "albumArtistsAlbumsFewest": "专辑最少",
+  "@albumArtistsAlbumsFewest": { "description": "Sort album artists by album count, lowest first" },
+  "albumArtistsSongsMost": "歌曲最多",
+  "@albumArtistsSongsMost": { "description": "Sort album artists by song count, highest first" },
+  "albumArtistsSongsFewest": "歌曲最少",
+  "@albumArtistsSongsFewest": { "description": "Sort album artists by song count, lowest first" }
 }

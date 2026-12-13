@@ -683,5 +683,11 @@
   "tagComposer": "Komposer",
   "tagComment": "Komentar",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "Daftar",
+  "albumArtistsGrid": "Kisi",
+  "albumArtistsAlbumsMost": "Album terbanyak",
+  "albumArtistsAlbumsFewest": "Album tersedikit",
+  "albumArtistsSongsMost": "Lagu terbanyak",
+  "albumArtistsSongsFewest": "Lagu tersedikit"
 }

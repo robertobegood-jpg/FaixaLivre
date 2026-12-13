@@ -671,5 +671,11 @@
   "tagComposer": "作曲者",
   "tagComment": "コメント",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "リスト",
+  "albumArtistsGrid": "グリッド",
+  "albumArtistsAlbumsMost": "アルバムが多い順",
+  "albumArtistsAlbumsFewest": "アルバムが少ない順",
+  "albumArtistsSongsMost": "曲が多い順",
+  "albumArtistsSongsFewest": "曲が少ない順"
 }

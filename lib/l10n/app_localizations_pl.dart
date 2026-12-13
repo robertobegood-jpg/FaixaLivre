@@ -2283,4 +2283,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Lista';
+
+  @override
+  String get albumArtistsGrid => 'Siatka';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Najwięcej albumów';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Najmniej albumów';
+
+  @override
+  String get albumArtistsSongsMost => 'Najwięcej utworów';
+
+  @override
+  String get albumArtistsSongsFewest => 'Najmniej utworów';
 }

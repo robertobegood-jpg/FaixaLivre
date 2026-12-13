@@ -671,5 +671,11 @@
   "tagComposer": "Композитор",
   "tagComment": "Комментарий",
   "tagBpm": "BPM",
-  "tagIsrc": "ISRC"
+  "tagIsrc": "ISRC",
+  "albumArtistsList": "Список",
+  "albumArtistsGrid": "Сетка",
+  "albumArtistsAlbumsMost": "Больше альбомов",
+  "albumArtistsAlbumsFewest": "Меньше альбомов",
+  "albumArtistsSongsMost": "Больше песен",
+  "albumArtistsSongsFewest": "Меньше песен"
 }

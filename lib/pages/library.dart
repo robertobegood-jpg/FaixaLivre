@@ -11,6 +11,7 @@ import '../data.dart';
 import '../l10n/l10n.dart';
 import '../menus.dart';
 import '../music/models.dart' as m;
+import '../music/local/artist_portraits.dart';
 import '../sort_order.dart';
 import '../state.dart';
 import '../theme.dart';
@@ -84,8 +85,16 @@ class LibraryPage extends StatelessWidget {
         case 'playlists':
           body = const _PlaylistsBody();
           right = _PlaylistTabs();
+        case 'track-artists':
+          body = const _ArtistsBody(trackArtists: true);
+          if (app.sourceId == 'local' && app.library!.trackArtists.isNotEmpty) {
+            right = const _ArtistControls(trackArtists: true);
+          }
         case 'artists':
           body = const _ArtistsBody();
+          if (app.sourceId == 'local' && app.library!.artists.isNotEmpty) {
+            right = const _ArtistControls();
+          }
         default:
           body = const _AlbumsBody();
           right = TextTabs(
@@ -99,38 +108,43 @@ class LibraryPage extends StatelessWidget {
           );
       }
     }
+    final headerHeight = right is _ArtistControls ? 142.0 : _headerH;
     return Stack(
       children: [
         Positioned.fill(
-          top: _headerH,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 280),
-            switchInCurve: Curves.easeOutCubic,
-            transitionBuilder: (c, a) => FadeTransition(
-              opacity: a,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.015),
-                  end: Offset.zero,
-                ).animate(a),
-                child: c,
-              ),
-            ),
-            layoutBuilder: (cur, prev) =>
-                Stack(fit: StackFit.expand, children: [...prev, ?cur]),
-            child: KeyedSubtree(key: ValueKey(tab), child: body),
-          ),
+          top: headerHeight,
+          child: KeyedSubtree(key: ValueKey(tab), child: body),
         ),
-        _LibraryHeader(active: tab, right: right),
+        _LibraryHeader(active: tab, right: right, height: headerHeight),
       ],
     );
   }
 }
 
+// Reuse derived lists when a tab is reopened. The cache lasts only as long
+// as its library snapshot, and keeps just the last options for each snapshot.
+T _libraryView<T>(
+  Expando<(Object, T)> cache,
+  Object snapshot,
+  Object options,
+  T Function() build,
+) {
+  final previous = cache[snapshot];
+  if (previous != null && previous.$1 == options) return previous.$2;
+  final value = build();
+  cache[snapshot] = (options, value);
+  return value;
+}
+
 class _LibraryHeader extends StatelessWidget {
-  const _LibraryHeader({required this.active, this.right});
+  const _LibraryHeader({
+    required this.active,
+    required this.height,
+    this.right,
+  });
   final String active;
   final Widget? right;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -153,31 +167,38 @@ class _LibraryHeader extends StatelessWidget {
         n('artists', lib?.artists.length ?? 0),
         'artists',
       ),
+      if (app.sourceId == 'local')
+        (
+          l.tabArtists,
+          n('artists', lib?.trackArtists.length ?? 0),
+          'track-artists',
+        ),
     ];
     final selected = math.max(0, tabs.indexWhere((t) => t.$3 == active));
     // The whole library is empty (no music source added, no local songs): show only the empty state, no tabs or Coverflow
-    if (!pending && lib == null) return const SizedBox(height: _headerH);
+    if (!pending && lib == null) return SizedBox(height: height);
     return SizedBox(
-      height: _headerH,
+      height: height,
       child: Stack(
         children: [
           // The library is a top-level sidebar page, so no back button.
           // Coverflow is another view of the current tab, so its entry sits at
           // the right end of the tab row, centered on the tabs (y = 86).
-          Positioned(
-            right: 40,
-            top: 66,
-            child: IconBtn(
-              key: const Key('library-coverflow'),
-              'coverflow',
-              size: BtnSize.m,
-              tip: 'Coverflow',
-              onTap: () => app.go('/coverflow/$active'),
+          if (active != 'track-artists')
+            Positioned(
+              right: 40,
+              top: 66,
+              child: IconBtn(
+                key: const Key('library-coverflow'),
+                'coverflow',
+                size: BtnSize.m,
+                tip: 'Coverflow',
+                onTap: () => app.go('/coverflow/$active'),
+              ),
             ),
-          ),
           Positioned(
             left: 40,
-            right: 104,
+            right: active == 'track-artists' ? 40 : 104,
             top: 72,
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -373,6 +394,10 @@ class _ShelfTimelineData {
   final List<(int, String, int)> marks;
 }
 
+final _shelfOrder = Expando<(Object, List<Album>)>();
+final _shelfGeometry = Expando<(Object, ShelfGeometry)>();
+final _shelfTimeline = Expando<(Object, _ShelfTimelineData)>();
+
 class _AlbumsBody extends StatefulWidget {
   const _AlbumsBody();
 
@@ -402,65 +427,41 @@ class _AlbumsBodyState extends State<_AlbumsBody>
   /// How far to drag (design pixels) per record, same as Coverflow.
   static const _dragPx = 115.0;
 
-  List<Album>? _orderInput;
-  int _orderSort = -1;
-  List<Album> _ordered = const [];
-  List<Album>? _geometryInput;
-  ShelfGeometry? _geometry;
-  List<Album>? _timelineInput;
-  int _timelineSort = -1;
-  _ShelfTimelineData? _timelineData;
+  List<Album> _order(List<Album> input, int sort) => _libraryView(
+    _shelfOrder,
+    input,
+    sort,
+    () => List.unmodifiable(sortedLibraryAlbums(input, sort)),
+  );
 
-  List<Album> _order(List<Album> input, int sort) {
-    // Library lists are immutable snapshots replaced as a whole, so identity
-    // is a complete invalidation key for their contents.
-    if (identical(input, _orderInput) && sort == _orderSort) return _ordered;
-    final list = sortedLibraryAlbums(input, sort);
-    _orderInput = input;
-    _orderSort = sort;
-    return _ordered = List.unmodifiable(list);
-  }
+  ShelfGeometry _geometryFor(List<Album> list) =>
+      _libraryView(_shelfGeometry, list, 0, () => ShelfGeometry(list));
 
-  ShelfGeometry _geometryFor(List<Album> list) {
-    if (!identical(list, _geometryInput) || _geometry == null) {
-      _geometryInput = list;
-      _geometry = ShelfGeometry(list);
-    }
-    return _geometry!;
-  }
-
-  _ShelfTimelineData _timelineDataFor(List<Album> list, int sort) {
-    final cached = _timelineData;
-    if (cached != null &&
-        identical(list, _timelineInput) &&
-        sort == _timelineSort) {
-      return cached;
-    }
-    final List<double> positions = List.unmodifiable([
-      for (var i = 0; i < list.length; i++) i.toDouble(),
-    ]);
-    final marks = <(int, String, int)>[];
-    if (sort != 1) {
-      final seen = <String>{};
-      for (final (i, a) in list.indexed) {
-        final initial = sortInitial(sort == 2 ? a.artist : a.title);
-        if (seen.add(initial)) marks.add((i, initial, 0));
-      }
-    } else {
-      int yearOf(Album a) => a.released?.year ?? a.year;
-      for (final (i, a) in list.indexed) {
-        final y = yearOf(a);
-        if (y <= 0 || (i > 0 && yearOf(list[i - 1]) == y)) continue;
-        marks.add((i, '$y', y % 10 == 0 ? 2 : (y % 5 == 0 ? 1 : 0)));
-      }
-    }
-    _timelineInput = list;
-    _timelineSort = sort;
-    return _timelineData = _ShelfTimelineData(
-      positions: positions,
-      marks: List.unmodifiable(marks),
-    );
-  }
+  _ShelfTimelineData _timelineDataFor(List<Album> list, int sort) =>
+      _libraryView(_shelfTimeline, list, sort, () {
+        final List<double> positions = List.unmodifiable([
+          for (var i = 0; i < list.length; i++) i.toDouble(),
+        ]);
+        final marks = <(int, String, int)>[];
+        if (sort != 1) {
+          final seen = <String>{};
+          for (final (i, a) in list.indexed) {
+            final initial = sortInitial(sort == 2 ? a.artist : a.title);
+            if (seen.add(initial)) marks.add((i, initial, 0));
+          }
+        } else {
+          int yearOf(Album a) => a.released?.year ?? a.year;
+          for (final (i, a) in list.indexed) {
+            final y = yearOf(a);
+            if (y <= 0 || (i > 0 && yearOf(list[i - 1]) == y)) continue;
+            marks.add((i, '$y', y % 10 == 0 ? 2 : (y % 5 == 0 ? 1 : 0)));
+          }
+        }
+        return _ShelfTimelineData(
+          positions: positions,
+          marks: List.unmodifiable(marks),
+        );
+      });
 
   /// Selects record [i] and springs over to it.
   void _goTo(List<Album> list, int i) {
@@ -1618,6 +1619,9 @@ const _songRowH = 52.0;
 const _firstMonthH = 36.0;
 const _monthH = 58.0;
 
+final _songOrder = Expando<(Object, List<Track>)>();
+final _songRows = Expando<(Object, _SongRowsData)>();
+
 class _SongsBody extends StatefulWidget {
   const _SongsBody();
 
@@ -1629,16 +1633,6 @@ class _SongsBodyState extends State<_SongsBody> {
   late final ScrollController _scroll;
   final _frac = ValueNotifier(0.0);
   double _maxExtent = 0;
-  List<Track>? _sortedInput;
-  LibrarySongSort? _sortedMode;
-  bool? _sortedDescending;
-  List<Track> _sorted = const [];
-  List<Track>? _rowsInput;
-  LibrarySongSort? _rowsSort;
-  bool? _rowsDescending;
-  String? _rowsLocale;
-  String? _rowsDay;
-  _SongRowsData? _rowsData;
   bool _selectingTags = false;
   final _tagSelection = <String>{};
 
@@ -1656,21 +1650,11 @@ class _SongsBodyState extends State<_SongsBody> {
     List<Track> input,
     LibrarySongSort mode,
     bool descending,
-  ) {
-    if (!identical(input, _sortedInput) ||
-        mode != _sortedMode ||
-        descending != _sortedDescending) {
-      _sortedInput = input;
-      _sortedMode = mode;
-      _sortedDescending = descending;
-      _sorted = sortedLibraryTracks(input, mode, descending: descending);
-    }
-    return _sorted;
-  }
+  ) => _libraryView(_songOrder, input, (
+    mode,
+    descending,
+  ), () => sortedLibraryTracks(input, mode, descending: descending));
 
-  /// Prepares the row model for the lazy song list. Its invalidation key is
-  /// the immutable sorted input identity, sort mode, display locale, and the
-  /// local day (the “today/yesterday/n days ago” column is day-dependent).
   _SongRowsData _songRowsDataFor(
     List<Track> tracks,
     AppLocalizations l,
@@ -1679,52 +1663,42 @@ class _SongsBodyState extends State<_SongsBody> {
     Locale locale,
   ) {
     final now = DateTime.now();
-    final day = '${now.year}-${now.month}-${now.day}';
-    final localeKey = locale.toLanguageTag();
-    final cached = _rowsData;
-    if (cached != null &&
-        identical(tracks, _rowsInput) &&
-        sort == _rowsSort &&
-        descending == _rowsDescending &&
-        localeKey == _rowsLocale &&
-        day == _rowsDay) {
-      return cached;
-    }
-
-    final sections = _songSections(tracks, l, sort);
-    // One per row: a section header or a song. There may be thousands of songs, so build on demand.
-    final rows = <(_SongSectionData, SongRow?, int)>[];
-    final sectionRows = <(int, _SongSectionData)>[];
-    final rowStarts = <double>[];
-    final rowEnds = <double>[];
-    var y = 0.0;
-    for (final s in sections) {
-      final gap = rows.isEmpty ? 0 : 1;
-      sectionRows.add((rows.length, s));
-      rows.add((s, null, gap));
-      rowStarts.add(y);
-      y += gap == 0 ? _firstMonthH : _monthH;
-      rowEnds.add(y);
-      for (final r in s.section.rows) {
-        rows.add((s, r, 0));
-        rowStarts.add(y);
-        y += _songRowH;
-        rowEnds.add(y);
-      }
-    }
-    final seconds = tracks.fold<int>(0, (a, t) => a + t.seconds);
-    _rowsInput = tracks;
-    _rowsSort = sort;
-    _rowsDescending = descending;
-    _rowsLocale = localeKey;
-    _rowsDay = day;
-    return _rowsData = _SongRowsData(
-      rows: rows,
-      sectionRows: sectionRows,
-      rowStarts: rowStarts,
-      rowEnds: rowEnds,
-      totalHeight: y,
-      totalSeconds: seconds,
+    return _libraryView(
+      _songRows,
+      tracks,
+      (sort, descending, locale, now.year, now.month, now.day),
+      () {
+        final sections = _songSections(tracks, l, sort);
+        // One per row: a section header or a song. There may be thousands of songs, so build on demand.
+        final rows = <(_SongSectionData, SongRow?, int)>[];
+        final sectionRows = <(int, _SongSectionData)>[];
+        final rowStarts = <double>[];
+        final rowEnds = <double>[];
+        var y = 0.0;
+        for (final s in sections) {
+          final gap = rows.isEmpty ? 0 : 1;
+          sectionRows.add((rows.length, s));
+          rows.add((s, null, gap));
+          rowStarts.add(y);
+          y += gap == 0 ? _firstMonthH : _monthH;
+          rowEnds.add(y);
+          for (final r in s.section.rows) {
+            rows.add((s, r, 0));
+            rowStarts.add(y);
+            y += _songRowH;
+            rowEnds.add(y);
+          }
+        }
+        final seconds = tracks.fold<int>(0, (a, t) => a + t.seconds);
+        return _SongRowsData(
+          rows: rows,
+          sectionRows: sectionRows,
+          rowStarts: rowStarts,
+          rowEnds: rowEnds,
+          totalHeight: y,
+          totalSeconds: seconds,
+        );
+      },
     );
   }
 
@@ -2803,10 +2777,72 @@ class _PlaylistCardView extends StatelessWidget {
   }
 }
 
-// ═════════════ Artists: list ═════════════
+// ═════════════ Artists ═════════════
+
+class _ArtistControls extends StatelessWidget {
+  const _ArtistControls({this.trackArtists = false});
+  final bool trackArtists;
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final l = context.l10n;
+    final sort = app.artistSort(trackArtists: trackArtists);
+    final grid = app.artistGrid(trackArtists: trackArtists);
+    final labels = [
+      trackArtists ? l.sortArtistAZ : l.sortAlbumArtistAZ,
+      trackArtists ? l.sortArtistZA : l.sortAlbumArtistZA,
+      l.albumArtistsAlbumsMost,
+      l.albumArtistsAlbumsFewest,
+      l.albumArtistsSongsMost,
+      l.albumArtistsSongsFewest,
+    ];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextTabs(
+          labels: [l.albumArtistsList, l.albumArtistsGrid],
+          selected: grid ? 1 : 0,
+          onChanged: (i) =>
+              app.setArtistGrid(i == 1, trackArtists: trackArtists),
+        ),
+        const SizedBox(width: 16),
+        Builder(
+          builder: (ctx) => SoftPill(
+            label: labels[sort.index],
+            icon: 'chevron-down',
+            height: 32,
+            onTap: () => menuBelow(
+              ctx,
+              MenuSpec(
+                groups: [
+                  [
+                    for (final option in AlbumArtistSort.values)
+                      MenuItem(
+                        '',
+                        labels[option.index],
+                        checked: sort == option,
+                        onTap: () => app.setArtistSort(
+                          option,
+                          trackArtists: trackArtists,
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final _albumArtistOrder = Expando<(Object, List<LibraryArtist>)>();
 
 class _ArtistsBody extends StatefulWidget {
-  const _ArtistsBody();
+  const _ArtistsBody({this.trackArtists = false});
+  final bool trackArtists;
 
   @override
   State<_ArtistsBody> createState() => _ArtistsBodyState();
@@ -2815,8 +2851,15 @@ class _ArtistsBody extends StatefulWidget {
 class _ArtistsBodyState extends State<_ArtistsBody> {
   late final ScrollController _scroll;
 
-  String _restorationKey(AppState app) =>
-      scrollRestoreKey(['library', app.sourceId, 'artists', 'list']);
+  String _restorationKey(AppState app) => scrollRestoreKey([
+    'library',
+    app.sourceId,
+    widget.trackArtists ? 'track-artists' : 'artists',
+    if (app.sourceId == 'local') ...[
+      app.artistGrid(trackArtists: widget.trackArtists) ? 'grid' : 'list',
+      app.artistSort(trackArtists: widget.trackArtists).name,
+    ],
+  ]);
 
   @override
   void initState() {
@@ -2838,126 +2881,254 @@ class _ArtistsBodyState extends State<_ArtistsBody> {
   Widget build(BuildContext context) {
     final app = context.app;
     final lib = app.library!;
+    final input = widget.trackArtists ? lib.trackArtists : lib.artists;
     final empty = _emptyState(
       context,
       app,
       'artists',
-      lib.artists.length,
+      input.length,
       context.l10n.libraryNoArtists,
     );
     if (empty != null) return empty;
-    final artists = lib.artists;
+    final local = app.sourceId == 'local';
+    final portraits = local && !widget.trackArtists;
+    final grid = local && app.artistGrid(trackArtists: widget.trackArtists);
+    final sort = app.artistSort(trackArtists: widget.trackArtists);
+    final artists = local
+        ? _libraryView(
+            _albumArtistOrder,
+            input,
+            sort,
+            () => sortedAlbumArtists(input, sort),
+          )
+        : input;
     (_scroll as RestoredScrollController).retune(
       _restorationKey(app),
       restoreToken: artists.length,
     );
+    final l = context.l10n;
+    final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+    Widget item(BuildContext context, int i) {
+      final a = artists[i];
+      final counts = [
+        if (local) l.countAlbums(a.albumCount),
+        if (local || a.weight > 0)
+          if (!local && lib.tracks.isEmpty)
+            l.countAlbums(a.weight)
+          else
+            l.countSongs(a.weight),
+      ];
+      return _ArtistRowView(
+        artist: a,
+        subtitle: counts.join(' · '),
+        selected: widget.trackArtists
+            ? app.track.ref?.artists.any((artist) => artist.id == a.id) ?? false
+            : a.name == app.track.libraryArtist,
+        grid: grid,
+        portrait: portraits,
+      );
+    }
+
     return ScrollEdgeFade(
-      child: ListView.builder(
-        controller: _scroll,
-        padding: const EdgeInsets.fromLTRB(32, 16, 122, 200),
-        itemCount: artists.length,
-        itemExtent: 56,
-        itemBuilder: (context, i) {
-          final a = artists[i];
-          final subtitle = a.weight <= 0
-              ? ''
-              : lib.tracks.isEmpty
-              ? context.l10n.countAlbums(a.weight)
-              : context.l10n.countSongs(a.weight);
-          return _ArtistRowView(
-            artist: a,
-            subtitle: subtitle,
-            selected: a.name == app.track.libraryArtist,
-          );
-        },
-      ),
+      child: grid
+          ? LayoutBuilder(
+              builder: (context, constraints) => GridView.builder(
+                controller: _scroll,
+                padding: const EdgeInsets.fromLTRB(40, 16, 40, 200),
+                itemCount: artists.length,
+                itemBuilder: item,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: math.max(
+                    1,
+                    ((constraints.maxWidth - 68) / (168 * scale + 12)).floor(),
+                  ),
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: 112 + 88 * scale,
+                ),
+              ),
+            )
+          : ListView.builder(
+              controller: _scroll,
+              padding: const EdgeInsets.fromLTRB(32, 16, 40, 200),
+              itemCount: artists.length,
+              itemExtent: math.max(portraits ? 66 : 56, 46 * scale + 8),
+              itemBuilder: item,
+            ),
     );
   }
 }
 
-/// One artist in the library list: round cover, name, song or album count; opens the artist page.
+/// A list row or grid card with the same artist link and context menu.
 class _ArtistRowView extends StatelessWidget {
   const _ArtistRowView({
     required this.artist,
     required this.subtitle,
     required this.selected,
+    required this.grid,
+    required this.portrait,
   });
   final LibraryArtist artist;
   final String subtitle;
   final bool selected;
+  final bool grid;
+  final bool portrait;
 
   @override
   Widget build(BuildContext context) {
     final route = artist.route;
-    return Tap(
-      onTap: route.isEmpty ? null : () => context.appRead.go(route),
-      onMenu: (pos) => showMenu(
-        context,
-        pos,
-        remoteArtistMenu(
+    return TipScope(
+      child: Tap(
+        tip: artist.name,
+        onTap: route.isEmpty ? null : () => context.appRead.go(route),
+        onMenu: (pos) => showMenu(
           context,
-          context.appRead.sourceId,
-          id: artist.id,
-          name: artist.name,
-          cover: artist.cover,
-          subtitle: subtitle,
-          route: route,
+          pos,
+          remoteArtistMenu(
+            context,
+            context.appRead.sourceId,
+            id: artist.id,
+            name: artist.name,
+            cover: artist.cover,
+            subtitle: subtitle,
+            route: route,
+          ),
         ),
-      ),
-      builder: (_, h, p) => AnimatedContainer(
-        duration: const Duration(milliseconds: 100),
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: squircle(
-          14,
-          color: h || selected ? P.surface : P.surface.withValues(alpha: 0),
-        ),
-        child: Row(
-          children: [
-            PressScale(
-              pressed: p,
-              hover: h,
-              up: 1.06,
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: ClipOval(child: _art(artist.cover, 18)),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  tx(
-                    artist.name,
-                    15,
-                    w: w700,
-                    f: F.semi,
-                    c: selected ? accent : P.ink,
-                  ),
-                  if (subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    tx(subtitle, 13, w: w500, c: P.muted),
-                  ],
-                ],
-              ),
-            ),
-          ],
+        builder: (_, h, p) => AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: EdgeInsets.all(grid ? 8 : 6),
+          decoration: squircle(
+            14,
+            color: h || selected || grid
+                ? P.surface
+                : P.surface.withValues(alpha: 0),
+          ),
+          child: _layout(h, p),
         ),
       ),
     );
   }
+
+  Widget _layout(bool hover, bool pressed) {
+    final size = grid ? 88.0 : (portrait ? 54.0 : 44.0);
+    final cover = PressScale(
+      pressed: pressed,
+      hover: hover,
+      up: 1.06,
+      child: SizedBox.square(
+        dimension: size,
+        child: ClipOval(
+          child: portrait
+              ? _ArtistPortrait(
+                  name: artist.name,
+                  cover: artist.cover,
+                  album: artist.portraitAlbum,
+                )
+              : _art(artist.cover, grid ? 25 : 18, placeholder: 'user'),
+        ),
+      ),
+    );
+    final caption = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: grid
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        tx(
+          artist.name,
+          15,
+          w: w700,
+          f: F.semi,
+          c: selected ? accent : P.ink,
+          lines: grid ? 3 : 1,
+          align: grid ? TextAlign.center : TextAlign.start,
+        ),
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          tx(
+            subtitle,
+            12,
+            w: w500,
+            c: P.muted,
+            lines: grid ? 2 : 1,
+            align: grid ? TextAlign.center : TextAlign.start,
+          ),
+        ],
+      ],
+    );
+    if (grid) {
+      return Column(
+        children: [
+          cover,
+          const SizedBox(height: 8),
+          Expanded(child: Center(child: caption)),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        cover,
+        const SizedBox(width: 14),
+        Expanded(child: caption),
+      ],
+    );
+  }
+}
+
+class _ArtistPortrait extends StatefulWidget {
+  const _ArtistPortrait({
+    required this.name,
+    required this.cover,
+    required this.album,
+  });
+  final String name;
+  final String cover;
+  final String album;
+
+  @override
+  State<_ArtistPortrait> createState() => _ArtistPortraitState();
+}
+
+class _ArtistPortraitState extends State<_ArtistPortrait> {
+  late Future<String?> _photo = ArtistPortraits.instance.find(
+    widget.name,
+    album: widget.album,
+  );
+
+  @override
+  void didUpdateWidget(_ArtistPortrait oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.name != widget.name || oldWidget.album != widget.album) {
+      _photo = ArtistPortraits.instance.find(widget.name, album: widget.album);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: _photo,
+    builder: (context, snapshot) => _art(
+      snapshot.connectionState == ConnectionState.done
+          ? snapshot.data ?? widget.cover
+          : widget.cover,
+      25,
+      placeholder: 'user',
+      fallback: widget.cover,
+    ),
+  );
 }
 
 /// The cover; a background with a music note when there's no cover.
-Widget _art(String cover, double icon) {
+Widget _art(
+  String cover,
+  double icon, {
+  String placeholder = 'music',
+  String fallback = '',
+}) {
   if (cover.isEmpty) {
     return ColoredBox(
       color: P.dark ? wa(0.08) : ba(0.06),
       child: Center(
-        child: Ico('music', size: icon, color: P.faint),
+        child: Ico(placeholder, size: icon, color: P.faint),
       ),
     );
   }
@@ -2984,7 +3155,11 @@ Widget _art(String cover, double icon) {
         fit: BoxFit.cover,
         filterQuality: FilterQuality.medium,
         gaplessPlayback: true,
-        errorBuilder: (_, _, _) => _art('', icon),
+        errorBuilder: (_, _, _) => _art(
+          cover == fallback ? '' : fallback,
+          icon,
+          placeholder: placeholder,
+        ),
       );
     },
   );

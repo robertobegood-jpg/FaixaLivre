@@ -2264,4 +2264,22 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tagIsrc => 'ISRC';
+
+  @override
+  String get albumArtistsList => 'Daftar';
+
+  @override
+  String get albumArtistsGrid => 'Kisi';
+
+  @override
+  String get albumArtistsAlbumsMost => 'Album terbanyak';
+
+  @override
+  String get albumArtistsAlbumsFewest => 'Album tersedikit';
+
+  @override
+  String get albumArtistsSongsMost => 'Lagu terbanyak';
+
+  @override
+  String get albumArtistsSongsFewest => 'Lagu tersedikit';
 }

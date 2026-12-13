@@ -230,10 +230,12 @@ class AppState extends ChangeNotifier {
 
   void replace(String p) {
     if (path == p) return;
+    final switchingLibraryTab =
+        path.startsWith('/library/') && p.startsWith('/library/');
     _stack[_stack.length - 1] = p;
     navSerial++;
     navBack = false;
-    _refreshLibraryIfShown();
+    if (!switchingLibraryTab) _refreshLibraryIfShown();
     notifyListeners();
   }
 
@@ -2095,6 +2097,14 @@ class AppState extends ChangeNotifier {
     ]);
     if (stale()) return;
     lib.artists = _libraryArtists(s.id, lib, artists);
+    if (s is LocalSource) {
+      lib.trackArtists = _libraryArtists(
+        s.id,
+        lib,
+        const [],
+        trackArtists: true,
+      );
+    }
     notifyListeners();
   }
 
@@ -2331,25 +2341,36 @@ class AppState extends ChangeNotifier {
   List<LibraryArtist> _libraryArtists(
     String source,
     SourceLibrary lib,
-    List<m.Artist> given,
-  ) {
+    List<m.Artist> given, {
+    bool trackArtists = false,
+  }) {
     final count = <String, int>{}, cover = <String, String>{};
     final found = <String, m.Artist>{};
+    final albumsByPerformer = <String, Set<String>>{};
     String k(m.Artist a) => a.id.isNotEmpty ? a.id : a.name.toLowerCase();
     for (final t in lib.tracks) {
       final ref = t.ref;
       final albumArtists = ref?.album.artists ?? const <m.Artist>[];
       for (final a
-          in source == 'local' && albumArtists.isNotEmpty
+          in source == 'local' && !trackArtists && albumArtists.isNotEmpty
               ? albumArtists
               : ref?.artists ?? const <m.Artist>[]) {
         count[k(a)] = (count[k(a)] ?? 0) + 1;
         found.putIfAbsent(k(a), () => a);
+        if (trackArtists && ref != null && ref.album.id.isNotEmpty) {
+          (albumsByPerformer[k(a)] ??= {}).add(ref.album.id);
+        }
         if (t.cover.isNotEmpty) cover.putIfAbsent(k(a), () => t.cover);
       }
     }
     final byName = <String, String>{};
+    final albumCount = <String, int>{};
+    final portraitAlbums = <String, String>{};
     for (final al in lib.albums) {
+      if (source == 'local' && al.artistRoute.isNotEmpty) {
+        albumCount.update(al.artistRoute, (n) => n + 1, ifAbsent: () => 1);
+        portraitAlbums.putIfAbsent(al.artistRoute, () => al.title);
+      }
       for (final n in al.artist.split(', ')) {
         byName.putIfAbsent(n.toLowerCase(), () => al.cover);
         if (lib.tracks.isEmpty) {
@@ -2369,8 +2390,15 @@ class AppState extends ChangeNotifier {
                 ? a.imageUrl
                 : cover[k(a)] ?? byName[a.name.toLowerCase()] ?? '',
             hasAvatar: a.imageUrl.isNotEmpty,
+            portraitAlbum:
+                portraitAlbums[remoteRoute('artist', source, a.id)] ?? '',
             route: a.id.isEmpty ? '' : remoteRoute('artist', source, a.id),
             weight: count[k(a)] ?? count[a.name.toLowerCase()] ?? 0,
+            albumCount: trackArtists
+                ? albumsByPerformer[k(a)]?.length ?? 0
+                : source == 'local'
+                ? albumCount[remoteRoute('artist', source, a.id)] ?? 0
+                : 0,
           ),
     ]..sort((a, b) => b.weight.compareTo(a.weight));
     return out;
@@ -5199,6 +5227,56 @@ class AppState extends ChangeNotifier {
   LibrarySongSort songSort = LibrarySongSort.added;
   bool songSortDescending = false;
 
+  late AlbumArtistSort albumArtistSort = AlbumArtistSort.values.firstWhere(
+    (sort) => sort.name == _prefs()['albumArtistSort'],
+    orElse: () => AlbumArtistSort.nameAscending,
+  );
+  late bool albumArtistGrid = _prefs()['albumArtistGrid'] == true;
+
+  void setAlbumArtistSort(AlbumArtistSort sort) {
+    if (sort == albumArtistSort) return;
+    _savePrefs({'albumArtistSort': sort.name});
+    update(() => albumArtistSort = sort);
+  }
+
+  void setAlbumArtistGrid(bool grid) {
+    if (grid == albumArtistGrid) return;
+    _savePrefs({'albumArtistGrid': grid});
+    update(() => albumArtistGrid = grid);
+  }
+
+  late AlbumArtistSort _trackArtistSort = AlbumArtistSort.values.firstWhere(
+    (sort) => sort.name == _prefs()['trackArtistSort'],
+    orElse: () => AlbumArtistSort.nameAscending,
+  );
+  late bool _trackArtistGrid = _prefs()['trackArtistGrid'] == true;
+
+  AlbumArtistSort artistSort({required bool trackArtists}) =>
+      trackArtists ? _trackArtistSort : albumArtistSort;
+
+  bool artistGrid({required bool trackArtists}) =>
+      trackArtists ? _trackArtistGrid : albumArtistGrid;
+
+  void setArtistSort(AlbumArtistSort sort, {required bool trackArtists}) {
+    if (!trackArtists) {
+      setAlbumArtistSort(sort);
+      return;
+    }
+    if (sort == _trackArtistSort) return;
+    _savePrefs({'trackArtistSort': sort.name});
+    update(() => _trackArtistSort = sort);
+  }
+
+  void setArtistGrid(bool grid, {required bool trackArtists}) {
+    if (!trackArtists) {
+      setAlbumArtistGrid(grid);
+      return;
+    }
+    if (grid == _trackArtistGrid) return;
+    _savePrefs({'trackArtistGrid': grid});
+    update(() => _trackArtistGrid = grid);
+  }
+
   /// Saved albums (ids as used by [albumOf]).
   final Set<String> savedAlbums = {};
 
@@ -5396,10 +5474,69 @@ class SourceLibrary {
   List<Album> albums = const [];
   List<m.Playlist> playlists = const [];
   List<LibraryArtist> artists = const [];
+  List<LibraryArtist> trackArtists = const [];
 
   /// Parts being loaded: tracks, albums, playlists, artists.
   final Set<String> loading = {};
   final Map<String, Object> errors = {};
+}
+
+enum AlbumArtistSort {
+  nameAscending,
+  nameDescending,
+  albumsMost,
+  albumsFewest,
+  songsMost,
+  songsFewest,
+}
+
+String _albumArtistSortName(String name) {
+  const groups = {
+    'a': 'áàâãäå',
+    'e': 'éèêë',
+    'i': 'íìîï',
+    'o': 'óòôõö',
+    'u': 'úùûü',
+    'c': 'ç',
+    'n': 'ñ',
+  };
+  var folded = name.toLowerCase();
+  for (final MapEntry(:key, :value) in groups.entries) {
+    folded = folded.replaceAll(RegExp('[$value]'), key);
+  }
+  return folded;
+}
+
+List<LibraryArtist> sortedAlbumArtists(
+  List<LibraryArtist> artists,
+  AlbumArtistSort sort,
+) {
+  final result = List.of(artists);
+  sortByPinyin(
+    result,
+    (artist) => _albumArtistSortName(artist.name),
+    descending: sort == AlbumArtistSort.nameDescending,
+  );
+  int value(LibraryArtist artist) => switch (sort) {
+    AlbumArtistSort.albumsMost ||
+    AlbumArtistSort.albumsFewest => artist.albumCount,
+    _ => artist.weight,
+  };
+  if (sort != AlbumArtistSort.nameAscending &&
+      sort != AlbumArtistSort.nameDescending) {
+    final positions = {
+      for (final (index, artist) in result.indexed) artist: index,
+    };
+    final descending =
+        sort == AlbumArtistSort.albumsMost || sort == AlbumArtistSort.songsMost;
+    result.sort((a, b) {
+      final count = value(a).compareTo(value(b));
+      return count == 0
+          ? positions[a]!.compareTo(positions[b]!)
+          : (descending ? -count : count);
+    });
+  }
+  return result;
 }
 
 /// One entry in the library's "Artists".
@@ -5411,6 +5548,8 @@ class LibraryArtist {
     this.hasAvatar = false,
     required this.route,
     required this.weight,
+    this.albumCount = 0,
+    this.portraitAlbum = '',
   });
   final String id, name, cover;
 
@@ -5422,6 +5561,8 @@ class LibraryArtist {
 
   /// Number of songs (or albums) by this artist in the library, shown in the list and deciding its order.
   final int weight;
+  final int albumCount;
+  final String portraitAlbum;
 }
 
 /// What the app should show while a plugin signs in.
