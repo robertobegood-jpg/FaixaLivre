@@ -57,7 +57,7 @@ class _TagEditorState extends State<_TagEditor> {
   List<TagEdit>? _preview;
   List<LyricEdit>? _lyricPreview;
   List<String> _noMatch = const [];
-  bool _onlineFailed = false;
+  List<String> _onlineFailed = const [];
   OnlineTrackLookup? _lookup;
   int _searched = 0;
   final _excluded = <String>{};
@@ -137,7 +137,7 @@ class _TagEditorState extends State<_TagEditor> {
     _preview = null;
     _lyricPreview = null;
     _noMatch = const [];
-    _onlineFailed = false;
+    _onlineFailed = const [];
     _excluded.clear();
     _expanded.clear();
   }
@@ -152,60 +152,51 @@ class _TagEditorState extends State<_TagEditor> {
       _lookup = lookup;
       _searched = 0;
     });
-    var failed = false;
+    final failed = <String>[];
     try {
       for (final file in _files) {
         if (!lyrics && !supportsTagEditing(file.path)) continue;
         final (fileArtist, fileTitle) = tagsFromFilename(
           p.basenameWithoutExtension(file.path),
         );
+        String value(AudioTagField field) => _single && _fields.contains(field)
+            ? _inputs[field]!.text
+            : file.valueOf(field);
         final query = (
-          title:
-              cleanTag(
-                _single
-                    ? _inputs[AudioTagField.title]!.text
-                    : file.values.title,
-              ) ??
-              fileTitle,
-          artist:
-              cleanTag(
-                _single
-                    ? _inputs[AudioTagField.artist]!.text
-                    : file.values.artist,
-              ) ??
-              fileArtist,
-          album:
-              (_single ? _inputs[AudioTagField.album]!.text : file.values.album)
-                  .trim(),
+          title: cleanTag(value(AudioTagField.title)) ?? fileTitle,
+          artist: cleanTag(value(AudioTagField.artist)) ?? fileArtist,
+          album: value(AudioTagField.album).trim(),
         );
-        if (lyrics) {
-          final hit = await lookup.lookupLyrics(
-            query,
-            durationMs: file.durationMs,
-          );
-          if (hit == null) {
-            noMatch.add(file.path);
-          } else {
-            lyricsFound.add((file: file, lyrics: hit));
-          }
-        } else {
-          final hit = await lookup.lookup(query, durationMs: file.durationMs);
-          if (hit == null) {
-            noMatch.add(file.path);
-          } else {
-            final edit = planTagEdit(
-              file,
-              (title: hit.title, artist: hit.artist, album: hit.album),
-              fields: {AudioTagField.albumArtist: ?hit.albumArtist},
+        try {
+          if (lyrics) {
+            final hit = await lookup.lookupLyrics(
+              query,
+              durationMs: file.durationMs,
             );
-            if (edit != null) changes.add(edit);
+            if (hit == null) {
+              noMatch.add(file.path);
+            } else {
+              lyricsFound.add((file: file, lyrics: hit));
+            }
+          } else {
+            final hit = await lookup.lookup(query, durationMs: file.durationMs);
+            if (hit == null) {
+              noMatch.add(file.path);
+            } else {
+              final edit = planTagEdit(
+                file,
+                (title: hit.title, artist: hit.artist, album: hit.album),
+                fields: {AudioTagField.albumArtist: ?hit.albumArtist},
+              );
+              if (edit != null) changes.add(edit);
+            }
           }
+        } catch (_) {
+          failed.add(file.path);
         }
         if (!mounted || !identical(_lookup, lookup)) return;
         setState(() => _searched++);
       }
-    } catch (_) {
-      failed = true;
     } finally {
       lookup.close();
     }
@@ -376,10 +367,22 @@ class _TagEditorState extends State<_TagEditor> {
                 ),
               ],
               if (reviewing && saved == null) ...[
-                if (_onlineFailed)
+                if (_onlineFailed.isNotEmpty) ...[
                   SliverToBoxAdapter(
-                    child: tx(l.tagOnlineFailed, 14, c: P.muted),
+                    child: tx(
+                      _onlineFailed.length == _searched
+                          ? l.tagOnlineFailed
+                          : l.tagErrors,
+                      14,
+                      c: P.muted,
+                    ),
                   ),
+                  SliverList.builder(
+                    itemCount: _onlineFailed.length,
+                    itemBuilder: (_, index) =>
+                        tx(p.basename(_onlineFailed[index]), 12, c: P.muted),
+                  ),
+                ],
                 if (_noMatch.isNotEmpty) ...[
                   SliverToBoxAdapter(
                     child: tx(l.tagOnlineNoMatch, 14, w: w600),

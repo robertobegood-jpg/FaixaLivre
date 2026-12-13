@@ -153,6 +153,37 @@ void main() {
     expect(matchOnlineLyrics(query, {...row, 'instrumental': true}), isNull);
   });
 
+  test(
+    'lyric search ranks matching albums and avoids unreliable timestamps',
+    () {
+      const query = (title: 'Song', artist: 'Artist', album: 'Studio');
+      const row = {
+        'trackName': 'Song',
+        'artistName': 'Artist',
+        'albumName': 'Studio',
+        'duration': 180,
+        'syncedLyrics': '[00:00.00] Studio line',
+        'plainLyrics': 'Studio line',
+      };
+      expect(
+        selectOnlineLyrics(query, [
+          {...row, 'albumName': 'Live', 'duration': 184},
+          {...row, 'artistName': 'Someone else', 'duration': 184},
+          {...row, 'duration': 225},
+          row,
+        ], durationMs: 184000),
+        (text: 'Studio line', synced: false),
+      );
+      expect(
+        selectOnlineLyrics(query, [
+          {...row, 'albumName': 'Digital edition'},
+        ], durationMs: 181000)?.synced,
+        isTrue,
+      );
+      expect(selectOnlineLyrics(query, [row], durationMs: 225000), isNull);
+    },
+  );
+
   test('writes approved text lyrics beside the audio and preserves an existing lyric file', () async {
     final temp = Directory.systemTemp.createTempSync('ypm_online_');
     addTearDown(() => temp.deleteSync(recursive: true));

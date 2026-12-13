@@ -30,8 +30,31 @@ class OnlineTrackLookup {
     final title = query.title.trim();
     final artist = query.artist.trim();
     if (title.isEmpty || artist.isEmpty || _closed) return null;
+    OnlineTagMatch? primary;
+    Object? primaryError;
+    try {
+      primary = await _lookupMusicBrainz(query, durationMs);
+    } catch (error) {
+      if (_closed) rethrow;
+      primaryError = error;
+    }
+    if (primary?.album != null) return primary;
+    try {
+      final fallback = await _lookupDeezer(query, durationMs);
+      return fallback ?? primary;
+    } catch (_) {
+      if (primary != null && !_closed) return primary;
+      if (primaryError != null) throw primaryError;
+      rethrow;
+    }
+  }
+
+  Future<OnlineTagMatch?> _lookupMusicBrainz(
+    TrackTags query,
+    int durationMs,
+  ) async {
     final text =
-        'recording:"${_escape(title)}" AND artist:"${_escape(artist)}" AND status:official';
+        'recording:"${_escape(query.title.trim())}" AND artist:"${_escape(query.artist.trim())}" AND status:official';
     final result = await _get(
       Uri.https('musicbrainz.org', '/ws/2/recording', {
         'query': text,
@@ -42,10 +65,106 @@ class OnlineTrackLookup {
     if (result is! Map || result['recordings'] is! List) {
       throw const FormatException('Unexpected MusicBrainz response');
     }
-    return matchOnlineTags(
+    final matched = _matchMusicBrainz(
       query,
       result['recordings'] as List,
       durationMs: durationMs,
+    );
+    if (matched == null) return null;
+    final (:tags, :creditPath) = matched;
+    if (tags.albumArtist != null || creditPath == null) return tags;
+    try {
+      final credit = await _get(
+        Uri.https('musicbrainz.org', creditPath, {
+          'fmt': 'json',
+          'inc': 'artist-credits',
+        }),
+      );
+      if (credit is Map &&
+          credit['title'] is String &&
+          _matchKey(credit['title'] as String) == _matchKey(tags.album!)) {
+        final name = _creditName(credit['artist-credit']);
+        if (name.isNotEmpty) {
+          return (
+            title: tags.title,
+            artist: tags.artist,
+            album: tags.album,
+            albumArtist: name,
+          );
+        }
+      }
+    } catch (_) {
+      if (_closed) rethrow;
+      // Recording tags are still useful when the release endpoint is unavailable.
+    }
+    return tags;
+  }
+
+  Future<OnlineTagMatch?> _lookupDeezer(TrackTags query, int durationMs) async {
+    final text =
+        'artist:"${_escape(query.artist.trim())}" track:"${_escape(query.title.trim())}"';
+    final result = await _get(
+      Uri.https('api.deezer.com', '/search', {'q': text, 'limit': '20'}),
+    );
+    if (result is! Map || result['data'] is! List) {
+      throw const FormatException('Unexpected Deezer response');
+    }
+    final wantedTitle = _matchKey(query.title);
+    final wantedArtist = _matchKey(query.artist);
+    final wantedAlbum = _matchKey(query.album);
+    final albums = <String, ({int id, String title})>{};
+    String? title;
+    String? artist;
+    for (final row in (result['data'] as List).whereType<Map>()) {
+      final trackTitle = row['title'];
+      final credit = row['artist'];
+      final length = row['duration'];
+      if (trackTitle is! String ||
+          _matchKey(trackTitle) != wantedTitle ||
+          credit is! Map ||
+          credit['name'] is! String ||
+          _matchKey(credit['name'] as String) != wantedArtist ||
+          (length is num &&
+              !_compatibleRecordingLength(durationMs, length * 1000))) {
+        continue;
+      }
+      title ??= trackTitle;
+      artist ??= credit['name'] as String;
+      final album = row['album'];
+      if (album is Map && album['id'] is int && album['title'] is String) {
+        final name = album['title'] as String;
+        final key = _matchKey(name);
+        if (key.isNotEmpty && (wantedAlbum.isEmpty || wantedAlbum == key)) {
+          albums.putIfAbsent(key, () => (id: album['id'] as int, title: name));
+        }
+      }
+    }
+    if (title == null || artist == null) return null;
+    final album = albums.length == 1 ? albums.values.single : null;
+    String? albumArtist;
+    if (album != null) {
+      try {
+        final details = await _get(
+          Uri.https('api.deezer.com', '/album/${album.id}'),
+        );
+        if (details
+            case {
+              'title': final String name,
+              'artist': {'name': final String credit},
+            }
+            when _matchKey(name) == _matchKey(album.title) &&
+                credit.trim().isNotEmpty) {
+          albumArtist = credit;
+        }
+      } catch (_) {
+        if (_closed) rethrow;
+      }
+    }
+    return (
+      title: title,
+      artist: artist,
+      album: album?.title,
+      albumArtist: albumArtist,
     );
   }
 
@@ -66,11 +185,22 @@ class OnlineTrackLookup {
       }),
       allowMissing: true,
     );
-    if (result == null) return null;
-    if (result is! Map) {
+    if (result is Map) {
+      final exact = matchOnlineLyrics(query, result, durationMs: durationMs);
+      if (exact != null) return exact;
+    } else if (result != null) {
       throw const FormatException('Unexpected LRCLIB response');
     }
-    return matchOnlineLyrics(query, result, durationMs: durationMs);
+    final alternatives = await _get(
+      Uri.https('lrclib.net', '/api/search', {
+        'track_name': query.title.trim(),
+        'artist_name': query.artist.trim(),
+      }),
+    );
+    if (alternatives is! List) {
+      throw const FormatException('Unexpected LRCLIB search response');
+    }
+    return selectOnlineLyrics(query, alternatives, durationMs: durationMs);
   }
 
   Future<Object?> _get(Uri uri, {bool allowMissing = false}) async {
@@ -137,6 +267,19 @@ OnlineTagMatch? matchOnlineTags(
   TrackTags query,
   List<dynamic> recordings, {
   int durationMs = 0,
+}) => _matchMusicBrainz(query, recordings, durationMs: durationMs)?.tags;
+
+bool _compatibleRecordingLength(int wanted, num found) =>
+    wanted <= 0 ||
+    found <= 0 ||
+    (wanted - found).abs() <= math.max(5000, wanted * 0.05);
+
+final _mbid = RegExp(r'^[a-f0-9-]{36}$');
+
+({OnlineTagMatch tags, String? creditPath})? _matchMusicBrainz(
+  TrackTags query,
+  List<dynamic> recordings, {
+  required int durationMs,
 }) {
   final wantedTitle = _matchKey(query.title);
   final wantedArtist = _matchKey(query.artist);
@@ -146,6 +289,8 @@ OnlineTagMatch? matchOnlineTags(
   final candidates =
       <({String title, String artist, Map<String, String> albums})>[];
   final albumArtists = <String, Map<String, String>>{};
+  final releasePaths = <String, Set<String>>{};
+  final groupPaths = <String, Set<String>>{};
   for (final row in recordings.whereType<Map>()) {
     final title = row['title'];
     final credits = row['artist-credit'];
@@ -155,10 +300,7 @@ OnlineTagMatch? matchOnlineTags(
         credits is! List) {
       continue;
     }
-    if (durationMs > 0 &&
-        length is int &&
-        length > 0 &&
-        (durationMs - length).abs() > math.max(5000, durationMs * 0.05)) {
+    if (length is num && !_compatibleRecordingLength(durationMs, length)) {
       continue;
     }
     final artist = _creditName(credits);
@@ -182,6 +324,12 @@ OnlineTagMatch? matchOnlineTags(
           );
         }
         final group = release['release-group'];
+        if (release['id'] case final String id when _mbid.hasMatch(id)) {
+          (releasePaths[key] ??= {}).add('/ws/2/release/$id');
+        }
+        if (group case {'id': final String id} when _mbid.hasMatch(id)) {
+          (groupPaths[key] ??= {}).add('/ws/2/release-group/$id');
+        }
         if (group is Map &&
             group['primary-type'] == 'Album' &&
             (group['secondary-types'] == null ||
@@ -211,12 +359,68 @@ OnlineTagMatch? matchOnlineTags(
   );
   final album = releases.length == 1 ? releases.entries.single : null;
   final albumCredits = albumArtists[album?.key];
+  final paths = releasePaths[album?.key];
+  final groups = groupPaths[album?.key];
   return (
-    title: best.title,
-    artist: best.artist,
-    album: album?.value,
-    albumArtist: albumCredits?.length == 1 ? albumCredits!.values.single : null,
+    tags: (
+      title: best.title,
+      artist: best.artist,
+      album: album?.value,
+      albumArtist: albumCredits?.length == 1
+          ? albumCredits!.values.single
+          : null,
+    ),
+    creditPath: (albumCredits?.length ?? 0) > 1
+        ? null
+        : paths?.length == 1
+        ? paths!.single
+        : groups?.length == 1
+        ? groups!.single
+        : null,
   );
+}
+
+// Prefer an exact album, then the nearest recording length. A slight duration
+// mismatch is acceptable for plain lyrics from the same album.
+OnlineLyrics? selectOnlineLyrics(
+  TrackTags query,
+  List<dynamic> rows, {
+  required int durationMs,
+}) {
+  final wantedAlbum = _matchKey(query.album);
+  ({OnlineLyrics lyrics, bool sameAlbum, num distance})? best;
+  for (final row in rows.whereType<Map>()) {
+    final album = row['albumName'];
+    final seconds = row['duration'];
+    final sameAlbum =
+        wantedAlbum.isNotEmpty &&
+        album is String &&
+        _matchKey(album) == wantedAlbum;
+    final distance = durationMs > 0 && seconds is num && seconds > 0
+        ? (durationMs - seconds * 1000).abs()
+        : double.infinity;
+    var lyrics = matchOnlineLyrics(query, row, durationMs: durationMs);
+    if (lyrics == null && sameAlbum && distance <= 5000) {
+      final plain = row['plainLyrics'];
+      if (plain is String &&
+          plain.trim().isNotEmpty &&
+          matchOnlineLyrics(query, row, durationMs: 0) != null) {
+        lyrics = (text: plain.trim(), synced: false);
+      }
+    }
+    if (lyrics == null) continue;
+    final previous = best;
+    if (previous == null ||
+        (sameAlbum && !previous.sameAlbum) ||
+        (sameAlbum == previous.sameAlbum &&
+            (distance < previous.distance ||
+                (distance == previous.distance &&
+                    lyrics.synced &&
+                    !previous.lyrics.synced)))) {
+      best = (lyrics: lyrics, sameAlbum: sameAlbum, distance: distance);
+    }
+  }
+  return best?.lyrics;
 }
 
 OnlineLyrics? matchOnlineLyrics(
